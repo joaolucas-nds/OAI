@@ -10,6 +10,7 @@ Não importa PySide6 nem nada da GUI — pode ser testado isoladamente.
 
 from __future__ import annotations
 
+from collections import Counter
 from pathlib import Path
 
 import chardet
@@ -133,3 +134,28 @@ def compor_texto_matching(df: pd.DataFrame) -> list[str]:
     """
     colunas = [coluna_como_texto(df, c) for c in COLS_MATCHING if c in df.columns]
     return [" - ".join(v.strip() for v in linha if v.strip()) for linha in zip(*colunas)]
+
+
+def diagnosticar_coluna(df: pd.DataFrame, coluna: str) -> tuple[str, str]:
+    """
+    Mede se uma coluna no formato 'MARCA - CÓDIGO - DESCRIÇÃO' está íntegra.
+
+    O critério não é opinião: se a MESMA cauda de descrição se repete na maioria
+    das linhas, a coluna foi gerada por fórmula de planilha arrastada errado e
+    todas as linhas afirmam ser o mesmo produto. No matching, o código ainda funciona
+    (o prefixo fica intacto) e o fuzzy vira ruído; como NOVO NOME, todo arquivo
+    recebe a descrição errada. Menos de 3 repetições não provam nada.
+    """
+    if coluna not in df.columns:
+        return "AUSENTE", "coluna não existe nesta planilha"
+    caudas = [v.split(" - ")[-1].strip() if v.count(" - ") >= 2 else "" for v in df[coluna]]
+    c = Counter(x for x in caudas if x)
+    if not c:
+        return "VAZIA", "nenhuma cauda de descrição encontrada"
+    topo, n = c.most_common(1)[0]
+    frac = n / len(df)
+    if frac >= 0.5 and n >= 3:
+        return "CORROMPIDA", f"{n}/{len(df)} linhas terminam em {topo[:40]!r}"
+    if frac >= 0.10:
+        return "SUSPEITA", f"{n}/{len(df)} linhas repetem {topo[:40]!r}"
+    return "OK", f"{len(c)} descrições distintas em {len(df)} linhas"

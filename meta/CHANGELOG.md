@@ -8,6 +8,16 @@ _(nada)_
 
 ---
 
+## [0.8.0] — 2026-12-22
+### Adicionado
+- **Aviso de coluna corrompida**: se a coluna que vira nome de arquivo repete a mesma descrição em metade ou mais das linhas, a GUI pergunta antes de escanear, com «Não» por padrão — ver DEC-014.
+- `UTILITÁRIOS/test_gui.py`: teste da janela sem monitor.
+
+### Modificado
+- No novo nome e no nome das subpastas, a barra vira **espaço** (`DIR BRANCA`), não `_`. Espaços repetidos se juntam.
+
+---
+
 ## [0.7.0] — 2026-12-22
 ### Adicionado
 - **«Col. matching» automática na GUI**, e padrão: o programa monta `Marca - Interno - Código Referência - Descrição` a partir das colunas cruas — ver DEC-013. Só aparece se a planilha tem Marca, Código Referência e Descrição.

@@ -27,11 +27,9 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-import pandas as pd
-
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from matching_engine import MotorMatching, PesosScore, extrair_codigos, separar_sufixos  # noqa: E402
-from spreadsheet_loader import carregar_planilha, compor_texto_matching  # noqa: E402
+from spreadsheet_loader import carregar_planilha, compor_texto_matching, diagnosticar_coluna  # noqa: E402
 
 EXTENSOES = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".tif", ".tiff"}
 THRESHOLD = 70.0
@@ -56,30 +54,6 @@ def p(linha: str = "") -> None:
 
 
 # ── Diagnóstico das planilhas ────────────────────────────────────────────────
-
-def diagnosticar_coluna(df: pd.DataFrame, coluna: str) -> tuple[str, str]:
-    """
-    Mede se uma coluna serve como texto de matching.
-
-    O critério não é opinião: se a MESMA cauda de descrição se repete na maioria
-    das linhas, a coluna foi gerada por fórmula de planilha arrastada errado e
-    todas as linhas afirmam ser o mesmo produto. Match por código ainda funciona
-    (o prefixo fica intacto), mas o fuzzy vira ruído.
-    """
-    if coluna not in df.columns:
-        return "AUSENTE", "coluna não existe nesta planilha"
-    caudas = [v.split(" - ")[-1].strip() if v.count(" - ") >= 2 else "" for v in df[coluna]]
-    c = Counter(x for x in caudas if x)
-    if not c:
-        return "VAZIA", "nenhuma cauda de descrição encontrada"
-    topo, n = c.most_common(1)[0]
-    frac = n / len(df)
-    if frac >= 0.5:
-        return "CORROMPIDA", f"{n}/{len(df)} linhas terminam em {topo[:40]!r}"
-    if frac >= 0.10:
-        return "SUSPEITA", f"{n}/{len(df)} linhas repetem {topo[:40]!r}"
-    return "OK", f"{len(c)} descrições distintas em {len(df)} linhas"
-
 
 # ── Inventário dos nomes de arquivo ──────────────────────────────────────────
 

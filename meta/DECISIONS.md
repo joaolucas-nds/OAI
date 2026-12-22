@@ -385,3 +385,24 @@ A GUI casava contra uma coluna escolhida à mão. `Nome Imagem` está corrompida
 *[medido por instrumento, 1.171 imagens]* 0 erros nos arquivos com verdade no nome, igual à melhor coluna manual em cada pasta. Contra a planilha de Elétricos, acha 7 imagens que a `Nome Imagem` corrompida perde (30 contra 23).
 
 Custo: com «Col. novo nome» vazia, o arquivo recebe o texto montado, com a descrição crua da planilha. Em Pisos, `Nome Imagem` é a versão curada e continua melhor **como novo nome**.
+
+---
+
+## DEC-014 — Novo nome: barra vira espaço, e coluna corrompida pede confirmação
+**Data:** 2026-12-22 · **Status:** aceita (pedido do dono: «Troque a barra por espaço e faça a GUI avisar quando a coluna do novo nome está corrompida»)
+
+### Contexto
+`Nome Imagem` corrompida, usada como novo nome, daria a mesma descrição a centenas de arquivos. E a GUI escrevia `DIR_BRANCA` onde os nomes da loja usam `DIR BRANCA`.
+
+### Decisão
+1. **Barra vira espaço em tudo**, inclusive em marca e código, como a fórmula da loja já faz (`DECORE EMBRAMACO`, `152 2`). Os outros caracteres proibidos continuam virando `_`.
+2. **O aviso vem antes da varredura**, com «Não» por padrão, e olha a coluna que de fato vira nome: «Col. novo nome» ou, sem ela, a de matching escolhida à mão.
+3. **Critério:** a mesma descrição em metade ou mais das linhas, com 3 repetições no mínimo (`diagnosticar_coluna`, que saiu da sonda para o loader).
+4. **`test_gui.py` vira instrumento.** O script da janela foi refeito três vezes no mesmo dia.
+
+### Alternativas consideradas
+- **Bloquear em vez de perguntar** — o dono pode querer escanear só para olhar.
+- **Avisar na hora de renomear** — a prévia já estaria na tela com nomes errados e códigos certos, fácil de não notar.
+
+### Consequências
+*[medido por instrumento]* Nas 905 linhas das cinco planilhas, o nome gerado com espaço volta a casar com a própria linha. Custo: arquivo já renomeado com `_` não é corrigido sozinho; basta escanear de novo.

@@ -30,6 +30,7 @@ from spreadsheet_loader import (  # noqa: E402
     carregar_planilha,
     coluna_como_texto,
     compor_texto_matching,
+    diagnosticar_coluna,
     pode_compor,
 )
 
@@ -110,8 +111,14 @@ def salvar_config(cfg: dict):
 
 
 def sanitizar_nome_arquivo(nome: str) -> str:
-    """Remove caracteres proibidos do Windows de um nome de arquivo."""
-    return REGEX_CHARS_PROIBIDOS.sub('_', nome).strip()
+    """
+    Tira do nome os caracteres que o Windows proíbe.
+
+    Barra vira espaço, como na coluna `Nome Imagem` da loja ('C/ GRADE' -> 'C GRADE');
+    os demais viram '_'. Espaços repetidos se juntam num só.
+    """
+    nome = re.sub(r'[\\/]', ' ', nome)
+    return re.sub(r'\s+', ' ', REGEX_CHARS_PROIBIDOS.sub('_', nome)).strip()
 
 
 def nome_sem_colisao(pasta_destino: Path, nome_arquivo: str) -> str:
@@ -1300,6 +1307,10 @@ class JanelaPrincipal(QMainWindow):
         if col_pasta_destino == "(nenhuma)":
             col_pasta_destino = ""
 
+        # Sem coluna de novo nome, o nome sai da coluna de matching escolhida à mão.
+        if not self._confirmar_novo_nome(col_novo_nome or col_matching):
+            return
+
         # Salva seleções de coluna
         self.cfg["col_matching"] = col_matching
         self.cfg["col_novo_nome"] = col_novo_nome
@@ -1329,6 +1340,31 @@ class JanelaPrincipal(QMainWindow):
         self.thread_varredura.sem_match.connect(self.aba_sem_match.popular)
         self.thread_varredura.erro.connect(self._on_erro_varredura)
         self.thread_varredura.start()
+
+    def _confirmar_novo_nome(self, coluna: str) -> bool:
+        """
+        Avisa se a coluna que vira nome de arquivo está corrompida. False = não escanear.
+
+        Pergunta ANTES da varredura, e com "Não" por padrão: a prévia tem centenas de
+        linhas, os códigos nela ficam certos e só a descrição se repete — fácil de não ver.
+        """
+        if not coluna:
+            return True   # texto montado pelo programa
+        estado, detalhe = diagnosticar_coluna(self.df, coluna)
+        if estado != "CORROMPIDA":
+            return True
+        saida = "Escolha outra coluna em «Col. novo nome»"
+        if pode_compor(self.df):
+            saida += (", ou deixe «Col. matching» no automático e «Col. novo nome» em "
+                      "(nenhuma) para o programa montar o nome")
+        resposta = QMessageBox.question(
+            self, "Coluna do novo nome parece corrompida",
+            f"A coluna «{coluna}» repete a mesma descrição: {detalhe}.\n\n"
+            f"Renomear por ela daria essa descrição a produtos diferentes.\n"
+            f"{saida}.\n\nEscanear mesmo assim?",
+            QMessageBox.Yes | QMessageBox.No, QMessageBox.No,
+        )
+        return resposta == QMessageBox.Yes
 
     def _on_resultado_pronto(self, correspondencias: list[dict]):
         self.barra_varredura.setVisible(False)
