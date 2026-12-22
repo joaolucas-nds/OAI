@@ -43,7 +43,7 @@
 - [ ] **Fundir o KCM v1.173.0** (pacote em `../261222-kcm-update-dev-v1.173.0/`; o projeto está em v1.122.0). O pacote `261118` (v1.151.0) foi superado por ele. Inclui decidir e registrar a adoção do método C.
 - [ ] **Conferir com o dono o arquivo `EMBULED - EB80381 - ... APARECIDA`**: dois arquivos usam `EB80381`, mas no catálogo esse código é ESPERANCA e APARECIDA é `EB80383`. Provável erro no nome do arquivo *[deduzido]*.
 - [ ] **Rebaselinar o "auto-match 80/80".** Aquele número era contra um export de 80 linhas que não existe mais; a referência de hoje tem 119. Enquanto não for remedido, não citar 80/80 como estado atual.
-- [ ] Ampliar o golden set com um caso de código de zero à esquerda cuja coluna de matching seja **puramente numérica** — a referência congelada usa `Nome Imagem`, que é texto e não exercita o FIX-005.
+- [ ] Ampliar o golden set com um caso de código de zero à esquerda cuja coluna de matching seja **puramente numérica** — o texto composto do harness sempre tem letras e não exercita o FIX-005.
 
 ## 📁 Arquivos Críticos (não mexer sem contexto)
 - `matching_engine.py` → coração do acerto v2. Ler CONTEXT «MOTOR DE MATCHING» + DEC-001/002/005/006 antes de tocar. Mudou? Rodar `test_matching.py` antes de aceitar.
