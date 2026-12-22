@@ -82,6 +82,9 @@ CONFIG_PADRAO = {
 CHARS_PROIBIDOS = r'\/:*?"<>|'
 REGEX_CHARS_PROIBIDOS = re.compile(r'[\\/:*?"<>|]')
 
+# Nome que termina no separador ('SICMOL - 05023 -'): a descrição veio vazia.
+REGEX_SEM_DESCRICAO = re.compile(r'(?:^|\s)-$')
+
 # ─────────────────────────────────────────────────────────────────────────────
 # UTILITÁRIOS
 # ─────────────────────────────────────────────────────────────────────────────
@@ -153,7 +156,8 @@ class ThreadVarredura(QThread):
 
     def __init__(self, pasta_raiz: str, motor: MotorMatching,
                  df, sufixos_cfg: list[dict], threshold: int,
-                 col_novo_nome: str, col_pasta_destino: str):
+                 col_novo_nome: str, col_pasta_destino: str,
+                 nomes_montados: list[str] | None = None):
         super().__init__()
         self.pasta_raiz = Path(pasta_raiz)
         self.motor = motor
@@ -165,6 +169,35 @@ class ThreadVarredura(QThread):
         self.threshold = threshold
         self.col_novo_nome = col_novo_nome
         self.col_pasta_destino = col_pasta_destino
+        # Texto montado de cada linha, reserva para o novo nome (DEC-015).
+        # None quando a planilha não tem as colunas para montá-lo.
+        self.nomes_montados = nomes_montados
+
+    def _escolher_nome(self, idx: int, linha, base_arquivo: str) -> tuple[str, str]:
+        """
+        Devolve (novo nome sem sufixo, aviso). Aviso: "" | "montado" | "original".
+
+        Linha sem descrição na coluna escolhida daria 'SICMOL - 05023 -'. Nela, e só
+        nela, usa o texto montado; se nem a planilha tem descrição, mantém o nome que o
+        arquivo já tem. O aviso vai para a tabela: a troca não pode ser silenciosa.
+        """
+        if self.col_novo_nome and self.col_novo_nome in self.df.columns:
+            nome = limpar_valor_planilha(str(linha[self.col_novo_nome]))
+        else:
+            nome = self.motor.nomes_planilha[idx]  # ja limpo no motor
+
+        montado, tem_descricao = "", False
+        if self.nomes_montados:
+            montado = limpar_valor_planilha(self.nomes_montados[idx])
+            tem_descricao = bool(limpar_valor_planilha(str(linha["Descrição"])))
+
+        incompleto = (
+            not nome or REGEX_SEM_DESCRICAO.search(nome)
+            or (nome == montado and not tem_descricao)
+        )
+        if not incompleto:
+            return nome, ""
+        return (montado, "montado") if tem_descricao else (base_arquivo, "original")
 
     def run(self):
         try:
@@ -203,10 +236,7 @@ class ThreadVarredura(QThread):
                 linha = self.df.iloc[idx]
 
                 # Determina novo nome (limpa * # + da planilha)
-                if self.col_novo_nome and self.col_novo_nome in self.df.columns:
-                    novo_nome_base = limpar_valor_planilha(str(linha[self.col_novo_nome]))
-                else:
-                    novo_nome_base = self.motor.nomes_planilha[idx]  # ja limpo no motor
+                novo_nome_base, aviso_nome = self._escolher_nome(idx, linha, res.base)
 
                 # Aplica mapeamento de sufixo. O v2 detecta sufixos COMPOSTOS e
                 # devolve "(A) v2"; o reescrever_sufixo do motor trata cada parte
@@ -235,6 +265,7 @@ class ThreadVarredura(QThread):
                     "score": res.score,
                     "metodo": res.metodo,
                     "novo_nome": novo_nome,
+                    "aviso_nome": aviso_nome,
                     "pasta_destino": pasta_destino_val,
                     "indice_df": idx,
                     # Transparencia do match — ainda NAO exibida na tabela.
@@ -473,6 +504,16 @@ IDX_PORQUE = 7
 IDX_NOVO_NOME = 8
 IDX_PASTA_DEST = 9
 
+# De onde veio o novo nome, quando não foi da coluna escolhida (DEC-015).
+AVISOS_NOME = {
+    "montado": ("nome montado",
+                "A coluna do novo nome está sem descrição nesta linha.\n"
+                "O programa montou o nome a partir de Marca, Interno, Código e Descrição."),
+    "original": ("nome mantido",
+                 "A planilha não tem descrição para esta linha.\n"
+                 "O arquivo fica com o nome que já tinha."),
+}
+
 
 def resumir_match(item: dict) -> tuple[str, str]:
     """
@@ -519,6 +560,10 @@ def resumir_match(item: dict) -> tuple[str, str]:
             "\n\nAMBÍGUO: o segundo melhor candidato ficou dentro da margem.\n"
             "A linha continua marcada, mas confira antes de executar."
         )
+    if item.get("aviso_nome"):
+        rotulo, explicacao = AVISOS_NOME[item["aviso_nome"]]
+        curto = f"⚠ {rotulo} · {curto}"
+        detalhe += f"\n\nNOVO NOME: {explicacao}"
     return curto, detalhe
 
 
@@ -621,19 +666,31 @@ class AbaCorrespondencias(QWidget):
         if pasta:
             self.campo_pasta_destino.setText(pasta)
 
-    def _selecionar_todos(self):
+    def _item_da_linha(self, row: int) -> dict | None:
+        """
+        Correspondência mostrada na linha VISÍVEL `row`.
+
+        A tabela se reordena ao clicar no cabeçalho e a lista não: usar `row` como
+        índice da lista dava a um arquivo o novo nome de outro (FIX-011). O índice
+        viaja no checkbox, que acompanha a linha.
+        """
+        check_item = self.tabela.item(row, IDX_CHECK)
+        indice = check_item.data(Qt.UserRole) if check_item else None
+        return self.correspondencias[indice] if indice is not None else None
+
+    def _marcar_todos(self, marcado: bool):
+        # Sem ordenação durante o laço: mudar a célula pode mover a linha.
+        self.tabela.setSortingEnabled(False)
         for row in range(self.tabela.rowCount()):
-            item = self.tabela.item(row, IDX_CHECK)
-            if item:
-                item.setCheckState(Qt.Checked)
-                self.correspondencias[row]["selecionado"] = True
+            self.tabela.item(row, IDX_CHECK).setCheckState(Qt.Checked if marcado else Qt.Unchecked)
+            self._item_da_linha(row)["selecionado"] = marcado
+        self.tabela.setSortingEnabled(True)
+
+    def _selecionar_todos(self):
+        self._marcar_todos(True)
 
     def _desmarcar_todos(self):
-        for row in range(self.tabela.rowCount()):
-            item = self.tabela.item(row, IDX_CHECK)
-            if item:
-                item.setCheckState(Qt.Unchecked)
-                self.correspondencias[row]["selecionado"] = False
+        self._marcar_todos(False)
 
     def _disparar_acao(self, acao: str):
         pasta_destino = self.campo_pasta_destino.text().strip()
@@ -648,6 +705,7 @@ class AbaCorrespondencias(QWidget):
         for row, item in enumerate(correspondencias):
             # Checkbox
             check_item = QTableWidgetItem()
+            check_item.setData(Qt.UserRole, row)   # ver _item_da_linha
             check_item.setCheckState(Qt.Checked if item["selecionado"] else Qt.Unchecked)
             check_item.setFlags(Qt.ItemIsUserCheckable | Qt.ItemIsEnabled)
             self.tabela.setItem(row, IDX_CHECK, check_item)
@@ -696,6 +754,10 @@ class AbaCorrespondencias(QWidget):
 
             # Novo nome: editável
             novo_nome_item = QTableWidgetItem(item["novo_nome"])
+            if item.get("aviso_nome"):
+                novo_nome_item.setBackground(QColor("#ffe0b2"))
+                novo_nome_item.setForeground(QColor("#8a4b00"))
+                novo_nome_item.setToolTip(AVISOS_NOME[item["aviso_nome"]][1])
             self.tabela.setItem(row, IDX_NOVO_NOME, novo_nome_item)
 
             self.tabela.setItem(row, IDX_PASTA_DEST, _cell(item["pasta_destino"]))
@@ -706,27 +768,27 @@ class AbaCorrespondencias(QWidget):
         self.tabela.itemChanged.connect(self._on_item_changed)
 
     def _on_item_changed(self, item: QTableWidgetItem):
-        row = item.row()
         col = item.column()
-        if col == IDX_NOVO_NOME and row < len(self.correspondencias):
-            self.correspondencias[row]["novo_nome"] = item.text()
-        elif col == IDX_CHECK and row < len(self.correspondencias):
-            self.correspondencias[row]["selecionado"] = (
-                item.checkState() == Qt.Checked
-            )
+        if col not in (IDX_NOVO_NOME, IDX_CHECK):
+            return
+        corr = self._item_da_linha(item.row())
+        if corr is None:
+            return
+        if col == IDX_NOVO_NOME:
+            corr["novo_nome"] = item.text()
+        else:
+            corr["selecionado"] = item.checkState() == Qt.Checked
 
     def obter_selecionados(self) -> list[dict]:
         # Sincroniza estado atual da tabela antes de retornar
         for row in range(self.tabela.rowCount()):
             check_item = self.tabela.item(row, IDX_CHECK)
             novo_nome_item = self.tabela.item(row, IDX_NOVO_NOME)
-            if row < len(self.correspondencias):
-                if check_item:
-                    self.correspondencias[row]["selecionado"] = (
-                        check_item.checkState() == Qt.Checked
-                    )
+            corr = self._item_da_linha(row)
+            if corr is not None:
+                corr["selecionado"] = check_item.checkState() == Qt.Checked
                 if novo_nome_item:
-                    self.correspondencias[row]["novo_nome"] = novo_nome_item.text()
+                    corr["novo_nome"] = novo_nome_item.text()
         return [c for c in self.correspondencias if c.get("selecionado")]
 
     def mostrar_progresso(self, valor: int):
@@ -1333,7 +1395,8 @@ class JanelaPrincipal(QMainWindow):
 
         self.thread_varredura = ThreadVarredura(
             pasta_raiz, self.motor, self.df, sufixos, threshold,
-            col_novo_nome, col_pasta_destino
+            col_novo_nome, col_pasta_destino,
+            compor_texto_matching(self.df) if pode_compor(self.df) else None,
         )
         self.thread_varredura.progresso.connect(self.barra_varredura.setValue)
         self.thread_varredura.resultado_pronto.connect(self._on_resultado_pronto)
@@ -1373,8 +1436,10 @@ class JanelaPrincipal(QMainWindow):
             f for f in self.aba_sem_match.lista.toPlainText().split("\n") if f.strip()
         ])
         self.abas.setCurrentIndex(0)
+        avisos = sum(1 for c in correspondencias if c.get("aviso_nome"))
         self.status.showMessage(
             f"Varredura concluída: {len(correspondencias)} correspondências encontradas."
+            + (f" {avisos} sem descrição na coluna do novo nome (em âmbar)." if avisos else "")
         )
 
     def _on_erro_varredura(self, msg: str):

@@ -118,6 +118,7 @@ Compara a *base* do nome do arquivo (sem extensão, sem sufixo, normalizada) com
 12. **Tratar `UTILITÁRIOS/` como candidato a virar pacote Python** — o nome tem acento (não é identificador Python válido), então `import UTILITÁRIOS.matching_engine` não funciona. → `main.py` faz `sys.path.insert(0, str(Path(__file__).resolve().parent / "UTILITÁRIOS"))` e importa `matching_engine`/`spreadsheet_loader` direto, com `# noqa: E402` nos imports (dependem do `sys.path` da linha acima, não podem subir). Virar pacote de verdade (`core/` + `__init__.py`) é mudança de nome de pasta — decisão do dono, registrada no backlog, não faça sozinho.
 13. **Confiar em golden set de um catálogo só** — 24/24 em Pisos conviveu com 16,4% de erro em Portas e Janelas. → Cada catálogo escreve código e medida de um jeito; mudança no motor se mede em todos (DEC-010).
 14. **Medir pasta contra o catálogo errado** — até a 0.5.0, a continência de código (FIX-008) fabricava matches com score 100 entre catálogos sem relação (arandela × extensor de cabo). → Contagem de matches não prova que a planilha é a certa.
+15. **Usar o número da linha da tabela como índice da lista** — a tabela se reordena ao clicar no cabeçalho, a lista não; cada arquivo recebia o nome de outro (FIX-011). → Sempre `_item_da_linha(row)`, que lê o índice guardado no checkbox.
 
 ## 📁 Arquivos Críticos (não mexer sem contexto)
 - `UTILITÁRIOS/matching_engine.py` — coração do acerto. Leia «Como o MOTOR DE MATCHING funciona» + DEC-001/002/005/006 antes de tocar. Mudou? Rode `test_matching.py` antes de aceitar.

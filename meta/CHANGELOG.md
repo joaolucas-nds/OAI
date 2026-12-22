@@ -8,6 +8,15 @@ _(nada)_
 
 ---
 
+## [0.9.0] — 2026-12-22
+### Corrigido
+- **Arquivo renomeado com o nome de outro produto quando a tabela estava ordenada** — FIX-011. Atingia renomear, copiar com novo nome e a seleção.
+
+### Adicionado
+- Linha sem descrição na coluna do novo nome usa o texto montado, ou mantém o nome do arquivo se a planilha não tem descrição. Sinal em âmbar, `⚠` em «Por quê» e contagem na barra de status — ver DEC-015.
+
+---
+
 ## [0.8.0] — 2026-12-22
 ### Adicionado
 - **Aviso de coluna corrompida**: se a coluna que vira nome de arquivo repete a mesma descrição em metade ou mais das linhas, a GUI pergunta antes de escanear, com «Não» por padrão — ver DEC-014.

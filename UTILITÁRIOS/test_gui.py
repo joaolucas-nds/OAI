@@ -5,8 +5,8 @@ Uso:
     python UTILITÁRIOS/test_gui.py
 
 O golden set (`test_matching.py`) cobre o motor e o texto montado. Este cobre o que só
-existe na janela: opção padrão, configuração salva, aviso de coluna corrompida e o nome
-final. Roda numa pasta temporária, com `config.json` próprio: não toca nas preferências
+existe na janela: opção padrão, configuração salva, aviso de coluna corrompida, o nome
+final e a ligação entre linha da tabela e arquivo. Roda numa pasta temporária, com `config.json` próprio: não toca nas preferências
 nem nos arquivos de ninguém, e não executa renomear, copiar nem mover.
 
 Código de saída: 0 se tudo passa, 1 se algo falha. O que ele NÃO olha: como a janela
@@ -24,7 +24,8 @@ RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
 
 import main as app_main  # noqa: E402
-from PySide6.QtWidgets import QApplication, QMessageBox, QTableWidget  # noqa: E402
+from PySide6.QtCore import Qt  # noqa: E402
+from PySide6.QtWidgets import QApplication, QMessageBox  # noqa: E402
 
 ARQUIVOS = [
     "HB - 18500 - 5149 - PORTA POSTIGO 85X215X60 ALUM DIR BRANCA (A).webp",
@@ -52,7 +53,7 @@ def escanear(app, janela) -> dict:
         return {}
     janela.thread_varredura.wait()
     app.processEvents()
-    tabela = janela.aba_correspondencias.findChildren(QTableWidget)[0]
+    tabela = janela.aba_correspondencias.tabela
     return {
         tabela.item(r, 1).text(): tabela.item(r, app_main.IDX_NOVO_NOME).text()
         for r in range(tabela.rowCount())
@@ -82,6 +83,15 @@ def main() -> int:
         # Portas com uma `Nome Imagem` corrompida como a real: prefixo certo, cauda única.
         df = app_main.carregar_planilha(RAIZ / "test" / "referencias" / "portas.csv")
         df["Nome Imagem"] = app_main.compor_texto_matching(df.assign(Descrição="PORTA COMPENSADO 60"))
+        # Coluna boa no geral, com uma linha sem descrição, como em Pisos; e um produto
+        # sem descrição em lugar nenhum.
+        curada = app_main.compor_texto_matching(df.assign(Descrição="CURADA " + df["Descrição"]))
+        df["Curada"] = curada
+        df.loc[df["Interno"] == "18500", "Curada"] = "HB - 18500 - 5149 - "
+        df.loc[df["Interno"] == "12569", ["Curada", "Descrição"]] = ""
+        sem_desc = tmp / "sem_descricao.csv"
+        df.to_csv(sem_desc, index=False, encoding="utf-8")
+        df.loc[df["Interno"] == "12569", "Descrição"] = "PORTAL TAUARI 15"
         planilha = tmp / "portas.csv"
         df.to_csv(planilha, index=False, encoding="utf-8")
 
@@ -121,7 +131,55 @@ def main() -> int:
         conferir("coluna íntegra escaneia", len(escanear(app, j)), 3)
         conferir("e não dispara aviso", len(perguntas), n)
 
+        print("\nLinha sem descrição na coluna do novo nome")
+        j._carregar_planilha(str(sem_desc))
+        j.cb_col_matching.setCurrentText(app_main.COL_AUTOMATICA)
+        j.cb_col_novo_nome.setCurrentText("Curada")
+        montado = "HB - 18500 - 5149 - PORTA POSTIGO 85X215X60 ALUM DIR BRANCA (Ambiente).webp"
+        conferir("usa o montado, a curada ou o nome atual, conforme a linha", escanear(app, j), {
+            ARQUIVOS[0]: montado,
+            ARQUIVOS[1]: "DR MADEIRAS - 01560 - 191 - CURADA PORTA MADEIRA LISA COMPENSADO 60.webp",
+            ARQUIVOS[2]: ARQUIVOS[2],
+        })
+        aba, tab = j.aba_correspondencias, j.aba_correspondencias.tabela
+
+        def sinais():
+            """{começo do nome original: (texto do porquê, tem tooltip no novo nome)}"""
+            return {tab.item(r, 1).text().split(" - ")[0]: (
+                tab.item(r, app_main.IDX_PORQUE).text().split(" · ")[0],
+                bool(tab.item(r, app_main.IDX_NOVO_NOME).toolTip())) for r in range(tab.rowCount())}
+        conferir("sinaliza só as linhas trocadas", sinais(), {
+            "HB": ("⚠ nome montado", True), "DR MADEIRAS": ("código 191", False),
+            "BRASIL": ("⚠ nome mantido", True)})
+        conferir("a barra de status conta", "2 sem descrição" in j.status.currentMessage(), True)
+        j.cb_col_novo_nome.setCurrentText("(nenhuma)")
+        conferir("no automático, sem descrição também mantém o nome",
+                 escanear(app, j)[ARQUIVOS[2]], ARQUIVOS[2])
+
+        print("\nTabela ordenada: cada arquivo fica com o próprio nome (FIX-011)")
+        esperado = {c["nome_original"]: c["novo_nome"] for c in aba.obter_selecionados()}
+
+        def enviado():
+            return {c["nome_original"]: c["novo_nome"] for c in aba.obter_selecionados()}
+        for coluna in (1, app_main.IDX_PORQUE, app_main.IDX_NOVO_NOME):
+            for ordem in (Qt.AscendingOrder, Qt.DescendingOrder):
+                tab.sortItems(coluna, ordem)
+                conferir(f"coluna {coluna}, {ordem.name}", enviado(), esperado)
+        linha = next(r for r in range(tab.rowCount()) if tab.item(r, 1).text() == ARQUIVOS[1])
+        tab.item(linha, app_main.IDX_NOVO_NOME).setText("A EDITADO.webp")
+        conferir("edição à mão vai para o arquivo certo",
+                 enviado(), {**esperado, ARQUIVOS[1]: "A EDITADO.webp"})
+        linha = next(r for r in range(tab.rowCount()) if tab.item(r, 1).text() == ARQUIVOS[0])
+        tab.item(linha, 0).setCheckState(Qt.Unchecked)
+        conferir("desmarcar tira o arquivo certo", sorted(enviado()), sorted(ARQUIVOS[1:3]))
+        tab.sortItems(0, Qt.AscendingOrder)
+        aba._desmarcar_todos()
+        conferir("desmarcar todos", enviado(), {})
+        aba._selecionar_todos()
+        conferir("selecionar todos", len(enviado()), 3)
+
         print("\nEscolha manual e planilha sem as colunas")
+        j._carregar_planilha(str(planilha))
         j.cb_col_matching.setCurrentText("Código Referência")
         escanear(app, j)
         reaberta = abrir()   # a referência segura a janela viva até a leitura

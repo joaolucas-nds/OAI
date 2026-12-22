@@ -7,7 +7,7 @@
 ---
 
 ## Versão Atual
-**[0.8.0]** — 2026-12-22 — A GUI avisa, antes de escanear, quando a coluna que vira nome de arquivo está corrompida; no novo nome, barra vira espaço (DEC-014). A janela ganhou teste próprio. Versão anterior [0.7.0] (texto de matching automático, DEC-013) no CHANGELOG.
+**[0.9.0]** — 2026-12-22 — Corrige a troca de nomes entre arquivos quando a tabela estava ordenada (FIX-011, grave). Linha sem descrição na coluna do novo nome usa o texto montado e aparece em âmbar (DEC-015). Versão anterior [0.8.0] (aviso de coluna corrompida, DEC-014) no CHANGELOG.
 
 ## ✅ Funcionando
 - **GUI usa o motor v2** — `main.py` importa `matching_engine.py` e `spreadsheet_loader.py` de `UTILITÁRIOS/`; nada de motor embutido restando (WO 0005, 2026-09-05).
@@ -22,7 +22,8 @@
 - **Golden set + harness** (`UTILITÁRIOS/test_matching.py`): **81/81 ativos** contra `test/referencias/{pisos,portas,iluminacao}.csv`, **0 pendentes**. O motor da 0.5.0 faz 51/81 nos mesmos casos. Roda **sem argumentos** e devolve 0/1/2. Chave é o `Interno` (DEC-008); texto de matching composto pelo harness (DEC-010). **Verde significa "não regrediu", não "está certo".**
 - **Texto de matching automático na GUI** — opção padrão de «Col. matching»; a escolha manual continua valendo e fica salva (DEC-013).
 - **Aviso de coluna corrompida** na GUI, com «Não» por padrão: dispara em 001, 010 e 012, e não em 007 e 011 *[medido por instrumento]*.
-- **Teste da janela** (`UTILITÁRIOS/test_gui.py`): 14 conferências sem monitor, saída 0/1. Não cobre a aparência nem renomear, copiar e mover.
+- **Linha sem descrição na coluna do novo nome**: usa o texto montado; se a planilha não tem descrição nenhuma, mantém o nome do arquivo. Célula âmbar, `⚠` em «Por quê» e contagem na barra de status (DEC-015).
+- **Teste da janela** (`UTILITÁRIOS/test_gui.py`), sem monitor, saída 0/1. Cobre também a tabela ordenada. Não cobre a aparência nem as ações sobre arquivos.
 - (Herdado da GUI, agora 0.4.4) carregamento CSV/XLSX, 5 ações, log+desfazer, sufixos configuráveis, persistência.
 - **Transparência do match na tabela** — coluna "Por quê" (resumo por método + tooltip com os componentes do score, na célula e no Score), alerta âmbar de ambiguidade sem mexer no checkbox, e aba "Sem correspondência" agrupada por motivo com contagem (WO 0006, 2026-09-05). Ambiguidade fim-a-fim ainda sem verificação de instrumento — a referência congelada tem 0 casos ambíguos.
 
@@ -33,14 +34,14 @@
 - **Coluna `Descrição` como matching na GUI é fraca** *[medido por instrumento, 2026-12-22]*: em Portas e Janelas, 82 de 140 arquivos ficam sem o match que deveriam ter e 1 casa com a linha errada (`1810.1` → `1810.2`), porque ela não traz o código em campo próprio. Com `Código Referência` ou `Nome Imagem`: 0 erros. **Usar o automático.**
 - **Código repetido no catálogo de Pisos** *[medido por instrumento]*: `PR12118` (27351 caixa, 27385 unidade) e `2504-A` (27309 piso, 27371 soleira). O motor fica com a primeira linha sem avisar; atinge 13 imagens de `Pisos-antigo`.
 - **`Nome Imagem` corrompida em 3 das 6 planilhas CSV** (001 Elétricos, 010 Portas e Janelas, 012 Impermeabilizantes): todas as linhas terminam na mesma descrição. O matching não depende mais dela, e a GUI avisa se ela for usada como novo nome. O conserto da fórmula é do dono, na planilha.
-- **`Nome Imagem` sem descrição em 14 das 119 linhas de Pisos** (011): como novo nome, o arquivo sai `SICMOL - 05023 -`. A GUI não avisa, porque a coluna no geral está boa.
+- **Arquivos renomeados antes da 0.9.0 podem ter nome trocado**, se a tabela foi ordenada antes da ação (FIX-011). *[não verificado: nada no nome denuncia a troca; só olhando a imagem]*
 - **A GUI oferece `.xls` e não abre**: o loader usa `openpyxl`, que só lê `.xlsx` *[medido por instrumento com `SCHNEIDER.xls` e `Iluminação.xls`]*.
 - **Ferramentas de medição limitadas**: `sonda_prod_imagens.py` e `inventario_golden.py` só leem um nível de subpasta e planilhas `.csv`. A medição da WO 0008 leu 1.171 das 1.179 imagens por script avulso; faltam as 8 de `SCHNEIDER`.
 - **Pesos não calibrados formalmente**: os pesos atuais (`PesosScore`) passam no golden set, mas não foram otimizados; valores são razoáveis, não ótimos.
 
 ## 📋 Backlog (curto prazo — itens acionáveis)
 - [ ] Marcar como ambíguo o arquivo cujo código existe em duas linhas do catálogo. Seria o primeiro caso real de ambiguidade.
-- [ ] Linha sem descrição na coluna do novo nome: cair no texto montado, só naquela linha, e sinalizar na tabela.
+- [ ] Teste versionado das ações (renomear, copiar, mover, desfazer) sobre arquivos de verdade: hoje só o renomear foi provado, por script avulso.
 - [ ] Ler `.xls` no loader (pede a biblioteca `xlrd`) ou tirar a opção do diálogo.
 - [ ] Fazer sonda e inventário lerem subpastas em qualquer nível e planilhas `.xls`.
 - [ ] Usar `SCHNEIDER.xls` como quarta referência (8 imagens; a verdade dos casos ainda não foi curada).
@@ -55,4 +56,4 @@
 Contado desde 2026-12-22: erros que chegaram a um commit — por WO **0**, por bloco **0**; WOs seguidas paradas por conteúdo **0**. Um erro, ou duas paradas seguidas, suspende o método.
 
 ## 💬 Última conversa
-**2026-12-22 (Conversa 2, chat com a pasta vinculada):** 0.7.0 conferida (`ba24942`, publicada pelo bloco). Em seguida, aviso de coluna corrompida, barra vira espaço e teste da janela (DEC-014, versão 0.8.0), também pelo bloco. Próxima frente sugerida: as 14 linhas de Pisos sem descrição em `Nome Imagem`.
+**2026-12-22 (Conversa 2, chat com a pasta vinculada):** 0.8.0 conferida (`f253702`, publicada pelo bloco). Em seguida, texto montado nas linhas sem descrição (DEC-015) e a correção do FIX-011, achado ao ler a tabela (versão 0.9.0), também pelo bloco. Próxima frente sugerida: teste das ações sobre arquivos.

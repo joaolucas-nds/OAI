@@ -406,3 +406,34 @@ Custo: com «Col. novo nome» vazia, o arquivo recebe o texto montado, com a des
 
 ### Consequências
 *[medido por instrumento]* Nas 905 linhas das cinco planilhas, o nome gerado com espaço volta a casar com a própria linha. Custo: arquivo já renomeado com `_` não é corrigido sozinho; basta escanear de novo.
+
+---
+
+## FIX-011 — Tabela ordenada trocava os nomes entre os arquivos
+**Data:** 2026-12-22 · **Status:** resolvida na 0.9.0
+
+- **Sintoma:** depois de clicar no cabeçalho de uma coluna, renomear dava a um arquivo o novo nome de outro. *[medido por instrumento]* 115 de 117 arquivos, com a planilha 011 e a versão 0.8.0.
+- **Causa raiz:** `obter_selecionados`, a edição à mão e a marcação usavam o número da linha **visível** como índice da lista, que fica na ordem original. A ordenação continuava ativa no escaneamento seguinte.
+- **Solução:** o índice viaja no checkbox (`Qt.UserRole`) e `_item_da_linha` é o único caminho da linha ao arquivo.
+- **Desde quando:** primeiro commit (`72f38c5`, 2026-06-27) *[medido por instrumento]*. Arquivos renomeados antes da 0.9.0, com a tabela ordenada, podem estar trocados.
+- **Lição:** achado por leitura, ao mexer na tabela para outra coisa. O golden set não alcança a janela, e o teste da janela não ordenava. Agora ordena.
+
+---
+
+## DEC-015 — Linha sem descrição usa o texto montado, com sinal
+**Data:** 2026-12-22 · **Status:** aceita (pedido do dono: «Nas linhas sem descrição, use o texto montado e sinalize na tabela»)
+
+### Contexto
+Em Pisos, `Nome Imagem` é a coluna curada e está vazia de descrição em 14 das 119 linhas. O arquivo sairia `SICMOL - 05023 -`.
+
+### Decisão
+1. Só naquela linha, o novo nome vem do texto montado. As outras seguem a coluna escolhida.
+2. Se nem a coluna `Descrição` tem valor, o arquivo mantém o nome que já tem.
+3. Três sinais: célula do novo nome em âmbar com explicação, `⚠` no começo de «Por quê» (ordenar por ela junta os casos) e contagem na barra de status. A linha continua marcada, como na ambiguidade (DEC-009).
+
+### Alternativas consideradas
+- **Desmarcar a linha** — esconderia arquivo sem o dono pedir.
+- **Trocar a coluna inteira pelo texto montado** — perderia as 105 descrições curadas.
+
+### Consequências
+As 14 linhas saem com a descrição crua da planilha, diferente do estilo curado (`PISO ACET RETIF`). O sinal existe para o dono ajustar na hora, se quiser.
