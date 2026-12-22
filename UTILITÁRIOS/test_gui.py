@@ -178,6 +178,27 @@ def main() -> int:
         aba._selecionar_todos()
         conferir("selecionar todos", len(enviado()), 3)
 
+        print("\nCódigo que está em duas linhas da planilha (DEC-017)")
+        sem_interno = "DAMME - PR12118 - PISO NERO MARQUINA 61X120.webp"
+        com_interno = "DAMME - 27385 - PR12118 - PISO NERO MARQUINA 61X120.webp"
+        pisos = tmp / "pisos"
+        pisos.mkdir()
+        for nome in (sem_interno, com_interno):
+            (pisos / nome).touch()
+        j._carregar_planilha(str(RAIZ / "test" / "referencias" / "pisos.csv"))
+        j.cfg["ultima_pasta"] = str(pisos)
+        escanear(app, j)
+        linha = {tab.item(r, 1).text(): r for r in range(tab.rowCount())}
+        porque = {n: tab.item(r, app_main.IDX_PORQUE) for n, r in linha.items()}
+        conferir("só o arquivo sem Interno é ambíguo", {n: i.text() for n, i in porque.items()}, {
+            sem_interno: "⚠ ambíguo · código PR12118", com_interno: "código PR12118"})
+        dica = porque[sem_interno].toolTip()
+        conferir("a dica mostra a linha usada e a outra, nesta ordem",
+                 0 < dica.find("DAMME - 27351") < dica.find("DAMME - 27385"), True)
+        conferir("continua marcado", len(enviado()), 2)
+        conferir("a barra de status conta", "1 ambíguo" in j.status.currentMessage(), True)
+        j.cfg["ultima_pasta"] = str(pasta)
+
         print("\nEscolha manual e planilha sem as colunas")
         j._carregar_planilha(str(planilha))
         j.cb_col_matching.setCurrentText("Código Referência")

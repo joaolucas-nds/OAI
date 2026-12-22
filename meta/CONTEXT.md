@@ -53,7 +53,7 @@ OrganizadorArquivos/
 │   └── test_actions.py           # teste das 5 ações e do desfazer, em pasta temporária (FIX-012)
 ├── test/
 │   ├── referencias/              # catálogos congelados: pisos, portas, iluminacao — ver DEC-010
-│   └── golden_set.csv            # casos com referencia, id_esperado (Interno) e status
+│   └── golden_set.csv            # casos com referencia, id_esperado (Interno), status e ambiguo
 ├── config.json                    # gerado na 1ª execução (não versionar dados sensíveis)
 └── dist/OrganizadorArquivos.exe  # saída do PyInstaller
 ```

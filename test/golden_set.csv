@@ -1,82 +1,90 @@
-referencia,arquivo,id_esperado,status,estrato,observacao
-pisos.csv,"EMBRAMACO - P63005 - PISO POL RETIF MONT BLANC LUX 63X122 CX 2,30MT² (A).jpeg",SEM_MATCH,ativo,regressao_pisos,P63005 nao existe na referencia — codigo_ausente (DEC-006)
-pisos.csv,"EMBRAMACO - P63005 - PISO POL RETIF MONT BLANC LUX 63X122 CX 2,30MT².jpg",SEM_MATCH,ativo,regressao_pisos,P63005 nao existe na referencia — codigo_ausente (DEC-006)
-pisos.csv,"ROCHA FORTE - 39184 - PISO ACET BOLD HD 57801 33X57 CX 2,50MT² (A).jpg",SEM_MATCH,ativo,regressao_pisos,39184 nao existe; nao pode ser resgatado por fuzzy (DEC-006)
-pisos.csv,"ROCHA FORTE - 39184 - PISO ACET BOLD HD 57801 33X57 CX 2,50MT².png",SEM_MATCH,ativo,regressao_pisos,39184 nao existe; nao pode ser resgatado por fuzzy (DEC-006)
-pisos.csv,"ROCHA FORTE - 61838 - PISO BRIL BOLD ALPES 33X57 CX 2,50MT² (A).jpg",SEM_MATCH,ativo,regressao_pisos,61838 nao existe; antes casava 39182 pela medida 33X57 (FIX-004)
-pisos.csv,"ROCHA FORTE - 61838 - PISO BRIL BOLD ALPES 33X57 CX 2,50MT².jpg",SEM_MATCH,ativo,regressao_pisos,61838 nao existe; antes casava 39182 pela medida 33X57 (FIX-004)
-pisos.csv,"ROCHA FORTE - PR40201 - PISO POL RETIF PR40201 40X75 CX 3,00MT² (A).jpg",SEM_MATCH,ativo,regressao_pisos,PR40201 nao existe na referencia
-pisos.csv,"ROCHA FORTE - PR40201 - PISO POL RETIF PR40201 40X75 CX 3,00MT².jpg",SEM_MATCH,ativo,regressao_pisos,PR40201 nao existe na referencia
-pisos.csv,"ROCHA FORTE - PR70671 - PISO POL RETIF PR70671 70X70 CX 3,43MT² (A).jpg",27540,ativo,regressao_pisos,codigo encurtado na planilha: PR70671 casa PR7067 (FIX-001)
-pisos.csv,"ROCHA FORTE - PR70671 - PISO POL RETIF PR70671 70X70 CX 3,43MT².jpg",27540,ativo,regressao_pisos,codigo encurtado na planilha: PR70671 casa PR7067 (FIX-001)
-pisos.csv,"ROCHA FORTE - R70031 - PISO BRIL RETIF HD 70070 70X70 CX 3,43MT² (A).jpg",16737,ativo,regressao_pisos,codigo encurtado: R70031 casa R7003; linha SEM Codigo Referencia — por isso a chave e Interno (DEC-008)
-pisos.csv,"ROCHA FORTE - R70031 - PISO BRIL RETIF HD 70070 70X70 CX 3,43MT².jpg",16737,ativo,regressao_pisos,codigo encurtado: R70031 casa R7003; linha SEM Codigo Referencia — por isso a chave e Interno (DEC-008)
-pisos.csv,"ROCHA FORTE - R70181 - PISO ABS RETIF R70181 70X70 CX 3,43MT² (A).jpg",27569,ativo,regressao_pisos,codigo encurtado na planilha: R70181 casa R7018 (FIX-001)
-pisos.csv,"ROCHA FORTE - R70181 - PISO ABS RETIF R70181 70X70 CX 3,43MT².jpg",27569,ativo,regressao_pisos,codigo encurtado na planilha: R70181 casa R7018 (FIX-001)
-pisos.csv,"TRIUNFO - 789669 - PISO BRIL BOLD HD TIJOLO SILVER 33X57 CX 2,50MT² (A).jpg",SEM_MATCH,ativo,regressao_pisos,789669 nao existe; antes casava 39182 pela medida (FIX-004)
-pisos.csv,"TRIUNFO - 789669 - PISO BRIL BOLD HD TIJOLO SILVER 33X57 CX 2,50MT².jpg",SEM_MATCH,ativo,regressao_pisos,789669 nao existe; antes casava 39182 pela medida (FIX-004)
-pisos.csv,"TRIUNFO - 816787 - PISO POL RETIF HD INFINITY 61X116 CX 2,14MT² (A).jpg",SEM_MATCH,ativo,regressao_pisos,816787 nao existe na referencia
-pisos.csv,"TRIUNFO - 816787 - PISO POL RETIF HD INFINITY 61X116 CX 2,14MT² (A)v2.jpg",SEM_MATCH,ativo,regressao_pisos,816787 nao existe na referencia · variacao composta (A)v2
-pisos.csv,"TRIUNFO - 816787 - PISO POL RETIF HD INFINITY 61X116 CX 2,14MT².jpg",SEM_MATCH,ativo,regressao_pisos,816787 nao existe na referencia
-pisos.csv,"VIVA - VPC CREMA MI - PISO BRIL BOLD VPC CREMA MI 58X58 CX 2,35MT² (A).jpg",28662,ativo,regressao_pisos,"codigo com ESPACOS: nao vira ancora P1, casa por fuzzy ~93. Se um dia virar metodo=codigo, revise aqui"
-pisos.csv,"VIVA - VPC CREMA MI - PISO BRIL BOLD VPC CREMA MI 58X58 CX 2,35MT².jpg",28662,ativo,regressao_pisos,"codigo com ESPACOS: nao vira ancora P1, casa por fuzzy ~93. Se um dia virar metodo=codigo, revise aqui"
-pisos.csv,"ALMEIDA - 00611 - PISO ACET RETIF 32HDA60 32X62 CX 1,95MT² (A).jpg",29102,ativo,regressao_pisos,caso feliz: codigo numerico com zero a esquerda (FIX-005)
-pisos.csv,"ALMEIDA - 00491 - PISO BRIL RETIF 50HDA79 50X50 CX 2,00MT².jpg",28240,ativo,regressao_pisos,caso feliz: codigo numerico com zero a esquerda (FIX-005)
-pisos.csv,"DAMME - PR12147 - PISO PORC POL RETIF CAPRAIA 61X120 CX 2,20MT².jpg",27224,ativo,regressao_pisos,codigo alfanumerico PR12147
-portas.csv,ABRILAR - 28413 - 60060075-U - KIT PORTA PRONTA FRISADA BRANCO PSS50 2 10X90CM.webp,SEM_MATCH,ativo,codigo_ausente,codigo nao cadastrado neste catalogo
-portas.csv,ABRILAR - 28414 - 60060076-U - KIT PORTA PRONTA FRISADA BRANCO PSS50 2 10X80CM.webp,SEM_MATCH,ativo,codigo_ausente,codigo nao cadastrado neste catalogo
-portas.csv,ABRILAR - 28415 - 60060003-U - KIT PORTA PRONTA LISA BRANCO PSS01 2 10X80CM.webp,SEM_MATCH,ativo,codigo_ausente,codigo nao cadastrado neste catalogo
-portas.csv,ABRILAR - 28416 - 60060002-U - KIT PORTA PRONTA LISA BRANCO PSS01 2 10X70CM.webp,SEM_MATCH,ativo,codigo_ausente,codigo nao cadastrado neste catalogo
-portas.csv,ABRILAR - 28417 - 60060077-U - KIT PORTA PRONTA FRISADA CURUPIXA PSS50 2 10X90CM.webp,SEM_MATCH,ativo,codigo_ausente,codigo nao cadastrado neste catalogo
-portas.csv,ABRILAR - 28418 - 60060078-U - KIT PORTA PRONTA FRISADA CURUPIXA PSS03 2 10X80CM.webp,SEM_MATCH,ativo,codigo_ausente,codigo nao cadastrado neste catalogo
-portas.csv,ABRILAR - 28420 - 60060067-U - KIT PORTA PRONTA LISA CURUPIXA PSS01 2 10X70CM.webp,SEM_MATCH,ativo,codigo_ausente,codigo nao cadastrado neste catalogo
-portas.csv,ABRILAR - 28421 - 60060079-U - KIT PORTA PRONTA FRISADA BRANCO PSS07 2 10X90CM.webp,SEM_MATCH,ativo,codigo_ausente,codigo nao cadastrado neste catalogo
-portas.csv,ABRILAR - 28422 - 60060080-U - KIT PORTA PRONTA FRISADA PSS07 BRANCO 2 10X80CM.webp,SEM_MATCH,ativo,codigo_ausente,codigo nao cadastrado neste catalogo
-portas.csv,ABRILAR - 28423 - 60060081-U - KIT PORTA PRONTA CURUPIXA PSS07 2 10X80CM.webp,SEM_MATCH,ativo,codigo_ausente,codigo nao cadastrado neste catalogo
-portas.csv,HB - 18500 - 5149 - PORTA POSTIGO 85X215X60 ALUM DIR BRANCA.webp,18500,ativo,medida_3_componentes,antes da 0.6.0 devolvia 18269 via '85X215X60' — medida virou codigo (FIX-007)
-portas.csv,HB - 20140 - 6061 - PORTA CORRER 2F C VIDRO 160X215X120 ACO ESQ.webp,20140,ativo,medida_3_componentes,antes da 0.6.0 devolvia 20137 via '160X215X120' — medida virou codigo (FIX-007)
-portas.csv,HB - 22901 - 7266 - VENEZIANA 3F QUAD 150X100X120 ACO MIX BRANCA.webp,22901,ativo,medida_3_componentes,antes da 0.6.0 devolvia 18276 via '150X100X120' — medida virou codigo (FIX-007)
-portas.csv,HB - 26295 - 7264 - VENEZIANA 3F QUAD 120X100X120 ACO MIX BRANCA.webp,26295,ativo,medida_3_componentes,antes da 0.6.0 devolvia 19914 via '120X100X120' — medida virou codigo (FIX-007)
-portas.csv,HB - 28602 - P7126 - PORTA LAMINADA ACO MIX 60X215X120 DIR.webp,SEM_MATCH,ativo,medida_3_componentes,antes da 0.6.0 devolvia 20137 via '60X215X120~160X215X120' — medida virou codigo (FIX-007)
-portas.csv,HB - 28767 - P6486 - VITRO CORRER 2F 100X100X052 S GR ALUMIARTE BRANCA.webp,SEM_MATCH,ativo,medida_3_componentes,antes da 0.6.0 devolvia 25181 via '100X100X052~100X' — medida virou codigo (FIX-007)
-portas.csv,HB - 28768 - P6487 - VITRO CORRER 2F 120X100X052 S GR ALUMIARTE BRANCA.webp,SEM_MATCH,ativo,medida_3_componentes,antes da 0.6.0 devolvia 25181 via '120X100X052~100X' — medida virou codigo (FIX-007)
-portas.csv,HB - 28994 - P6488 - VITRO CORRER 2F 150X100X052 S GR ALUMIARTE BRANCA.webp,SEM_MATCH,ativo,medida_3_componentes,antes da 0.6.0 devolvia 25181 via '150X100X052~100X' — medida virou codigo (FIX-007)
-portas.csv,SCHLINDWEIN - 20450 - 4643 - PORTA MADEIRA CURUPIXA FRISADA SCH 205 2100X80X35.webp,20450,ativo,medida_3_componentes,antes da 0.6.0 devolvia 20449 via '2100X80X35' — medida virou codigo (FIX-007)
-portas.csv,SCHLINDWEIN - 20451 - 4313 - PORTA MADEIRA CURUPIXA FRISADA SCH 207 2100X80X35.webp,20451,ativo,medida_3_componentes,antes da 0.6.0 devolvia 20449 via '2100X80X35' — medida virou codigo (FIX-007)
-pisos.csv,"ALMEIDA - 28084 - 29451 - PISO POL RETIF REAL BEIGE PL 61X61 CX 2,22MT².webp",28084,ativo,codigo_exato,match por codigo exato
-pisos.csv,"ALMEIDA - 28097 - 05061 - PISO BRIL RETIF 32A08 32X62 CX 1,95MT².webp",28097,ativo,codigo_exato,match por codigo exato
-pisos.csv,"ALMEIDA - 28101 - 09651 - PISO BRIL RETIF 32A13 32X62 CX 1,95MT².webp",28101,ativo,codigo_exato,match por codigo exato
-pisos.csv,"ALMEIDA - 28240 - 00491 - PISO BRIL RETIF 50HDA79 50X50 CX 2,00MT².webp",28240,ativo,codigo_exato,match por codigo exato
-pisos.csv,"ALMEIDA - 29102 - 00611 - PISO ACET RETIF 32HDA60 32X62 CX 1,95MT².webp",29102,ativo,codigo_exato,match por codigo exato
-pisos.csv,"ALMEIDA - 29103 - 05011 - PISO BRIL RETIF 32A01 32X62 CX 1,95MT².webp",29103,ativo,codigo_exato,match por codigo exato
-iluminacao.csv,AVANT - PENDENTE HASH ACO 1 X E27 COBRE-Photoroom.png,26053,ativo,fuzzy_sem_codigo,so descricao; fuzzy 76.7 acerta o produto
-iluminacao.csv,AVANT - PENDENTE HASH ACO 1 X E27 PRETO-Photoroom.png,26052,ativo,fuzzy_sem_codigo,"par do anterior: PRETO x COBRE, cor discrimina"
-iluminacao.csv,AVANT - PENDENTE PRIMOUS SMOOTH 1 X E27-Photoroom.png,26048,ativo,fuzzy_sem_codigo,so descricao; fuzzy 75.7
-iluminacao.csv,BLUMENAU - PENDENTE CANOPLA P GLOBO BOCA 10 PRETO-Photoroom.png,11976,ativo,fuzzy_sem_codigo,so descricao; fuzzy 81.0
-iluminacao.csv,TASCHIBRA - LUMINARIA PENDENTE TD 3013 ACOBREADO 1XE27-Photoroom.png,21234,ativo,token_nao_codigo,"acerta pela razao ERRADA: ancora em 1XE27, nao em 3013; tem de continuar passando depois do FIX-010"
-iluminacao.csv,TASCHIBRA - LUMINARIA PENDENTE TD 3006 AMBAR 1XE27-Photoroom.png,SEM_MATCH,ativo,token_nao_codigo,"antes da 0.6.0 devolvia 21234 (TD 3013): 1XE27 e especificacao, nao codigo (FIX-010)"
-iluminacao.csv,TASCHIBRA - LUMINARIA PENDENTE TD 3025 1XE27-Photoroom.png,21236,ativo,token_nao_codigo,TD 3025 EXISTE no catalogo (21236); antes da 0.6.0 devolvia 21234 (TD 3013) pelo token 1XE27 (FIX-010)
-iluminacao.csv,TASCHIBRA - LUMINARIA PENDENTE TD 3001 AMBAR 1XE27-Photoroom.png,SEM_MATCH,ativo,token_nao_codigo,"antes da 0.6.0 devolvia 28292 (LUMINARIA SOFT LED), produto diferente (FIX-010)"
-iluminacao.csv,TASCHIBRA - LUMINARIA PENDENTE TD 591_1 1XE27-Photoroom.png,16549,ativo,token_nao_codigo,TD 591/1 existe no catalogo (16549); antes da 0.6.0 devolvia 21234 pelo token 1XE27 (FIX-010)
-portas.csv,ULLIAN - 28146 - A156.1 - PORTA COR LAT ESQ 213X150 C TRAV 2MOV 1FIXA.webp,SEM_MATCH,ativo,token_nao_codigo,28146 nao cadastrado; antes da 0.6.0 devolvia 23351 pelo token 1FIXA (FIX-010)
-portas.csv,DR MADEIRAS - 191 - PORTA MADEIRA LISA COMPENSADO 60.png,01560,ativo,codigo_curto,"codigo de 3 digitos, so vale no campo proprio e com a mesma marca (FIX-009)"
-portas.csv,SCHLINDWEIN - 116 - PORTA MADEIRA CURUPIXA EXTRA 2100X60X35.jpg,20447,ativo,codigo_curto,antes acertava pela razao errada: medida 2100X60X35 (FIX-009)
-portas.csv,DR MADEIRAS - 208 - PORTA MADEIRA LISA TAUARI 60.webp,SEM_MATCH,ativo,codigo_curto,208 nao existe no catalogo; o fuzzy resgatava com a 191 (FIX-009)
-portas.csv,DIVERSOS - 191 - ITEM DE OUTRA MARCA.webp,SEM_MATCH,ativo,codigo_curto,"SINTETICO: codigo curto igual, marca diferente, nao pode casar"
-portas.csv,ULLIAN - A130.2 - PORTA LAMINADA SVENT A130.2.png,24626,ativo,codigo_com_ponto,A130.2 era invisivel (FIX-009)
-portas.csv,GEROTTO - 1379.026.E - PORTA DE GIRO LAMINADA BASICA ESQ 210X057.png,26807,ativo,codigo_com_ponto,entrava truncado em 1379 e casava com a DIR (FIX-009)
-portas.csv,ULLIAN - 1810.1 - PORTA DE GIRO CALHA.png,26482,ativo,codigo_com_ponto,entrava truncado em 1810 e casava com a 1810.2 (FIX-009)
-portas.csv,ULLIAN - 1637.2 - PORTA MISTA 1637.2.webp,SEM_MATCH,ativo,codigo_com_ponto,so a 1637.1 existe; numero da descricao nao substitui o codigo declarado (DEC-012)
-portas.csv,ULLIAN - A187.1 - PORTA DE GIRO LAMBRI A187.1 ESQ 215 X 85 ALUMINIO.webp,SEM_MATCH,ativo,codigo_com_ponto,A187.1 nao existe; o fuzzy resgatava com a A183.1 (FIX-009)
-portas.csv,ESQUADROMIL - 25167 - VITRO BASC 50X50 ALUMINIO M. BORE.webp,25405,ativo,zero_comido,arquivo antigo sem o zero de 025167 (FIX-005)
-pisos.csv,"DURAG - 2585-A - PISO SEMIG POL RETIF ALVORADA BEGE-R70 70X90 CX 3,15MT².webp",28686,ativo,continencia,"2585 e prefixo do Interno 25850, de outro produto (FIX-008)"
-pisos.csv,"ROCHA FORTE - R70631 - PISO R7063 70X70 CX C 3,43 M².webp",27595,ativo,continencia,truncamento legitimo: R70631 casa R7063 (FIX-001)
-pisos.csv,"VIVA - VPC CREMA MI - PISO ESMALTADO 58X58 VPC CREMA CX 2,35M2.webp",28662,ativo,medida_3_componentes,"35M2, pedaco de 2,35M2, ancorava na 29253 (FIX-007)"
-pisos.csv,"EMBRAMACO - P45531 - PISO CALACATA ORO LUX P45531 46X100M CX C 2,73MT.webp",SEM_MATCH,ativo,medida_3_componentes,P45531 nao existe; 46X100M ancorava na 26259 (FIX-007)
-iluminacao.csv,UTRON - UT14-16 - PENDENTE ARAMADO CLASS BRANCO #_.webp,23832,ativo,codigo_com_ponto,UT14-16 era invisivel (FIX-009)
-iluminacao.csv,AVANT - 181820576 - ARANDELA ELEGANCE VERSATI LED 4W 3000K BIV PRETO.webp,SEM_MATCH,ativo,token_nao_codigo,"3000K, temperatura de cor, ancorava num cordao luminoso (FIX-007)"
-pisos.csv,ROCHA FORTE - PR70141 - PISO POL RETIF 70X70.webp,SEM_MATCH,ativo,continencia,"SINTETICO: R7014 esta no meio de PR70141, nao no comeco; nao pode casar (FIX-008)"
-portas.csv,ULLIAN - VITRO 1FIXA.webp,SEM_MATCH,ativo,token_nao_codigo,"SINTETICO: sem codigo declarado, 1FIXA ancorava na 23351 com nota 100 (FIX-010)"
-iluminacao.csv,OUROLUX - LAMPADA LED BIV 6500K.webp,SEM_MATCH,ativo,token_nao_codigo,"SINTETICO: sem codigo declarado, 6500K ancorava na 15982 com nota 100 (FIX-007)"
-iluminacao.csv,TUBOFORTE - LUMINARIA TUBOLAR PRETA 1X40 200A.webp,01836,ativo,token_nao_codigo,"SINTETICO: 200A e amperagem; lido como codigo, bloqueava o fuzzy certo (FIX-010)"
-pisos.csv,DAMME - 27385 - PR12118 - PISO PORC POL RETIF NERO MARQUINA 61X120 UNIDADE.webp,27385,ativo,codigo_repetido,SINTETICO: PR12118 esta em 27351 e 27385; o Interno desempata
+referencia,arquivo,id_esperado,status,estrato,observacao,ambiguo
+pisos.csv,"EMBRAMACO - P63005 - PISO POL RETIF MONT BLANC LUX 63X122 CX 2,30MT² (A).jpeg",SEM_MATCH,ativo,regressao_pisos,P63005 nao existe na referencia — codigo_ausente (DEC-006),
+pisos.csv,"EMBRAMACO - P63005 - PISO POL RETIF MONT BLANC LUX 63X122 CX 2,30MT².jpg",SEM_MATCH,ativo,regressao_pisos,P63005 nao existe na referencia — codigo_ausente (DEC-006),
+pisos.csv,"ROCHA FORTE - 39184 - PISO ACET BOLD HD 57801 33X57 CX 2,50MT² (A).jpg",SEM_MATCH,ativo,regressao_pisos,39184 nao existe; nao pode ser resgatado por fuzzy (DEC-006),
+pisos.csv,"ROCHA FORTE - 39184 - PISO ACET BOLD HD 57801 33X57 CX 2,50MT².png",SEM_MATCH,ativo,regressao_pisos,39184 nao existe; nao pode ser resgatado por fuzzy (DEC-006),
+pisos.csv,"ROCHA FORTE - 61838 - PISO BRIL BOLD ALPES 33X57 CX 2,50MT² (A).jpg",SEM_MATCH,ativo,regressao_pisos,61838 nao existe; antes casava 39182 pela medida 33X57 (FIX-004),
+pisos.csv,"ROCHA FORTE - 61838 - PISO BRIL BOLD ALPES 33X57 CX 2,50MT².jpg",SEM_MATCH,ativo,regressao_pisos,61838 nao existe; antes casava 39182 pela medida 33X57 (FIX-004),
+pisos.csv,"ROCHA FORTE - PR40201 - PISO POL RETIF PR40201 40X75 CX 3,00MT² (A).jpg",SEM_MATCH,ativo,regressao_pisos,PR40201 nao existe na referencia,
+pisos.csv,"ROCHA FORTE - PR40201 - PISO POL RETIF PR40201 40X75 CX 3,00MT².jpg",SEM_MATCH,ativo,regressao_pisos,PR40201 nao existe na referencia,
+pisos.csv,"ROCHA FORTE - PR70671 - PISO POL RETIF PR70671 70X70 CX 3,43MT² (A).jpg",27540,ativo,regressao_pisos,codigo encurtado na planilha: PR70671 casa PR7067 (FIX-001),
+pisos.csv,"ROCHA FORTE - PR70671 - PISO POL RETIF PR70671 70X70 CX 3,43MT².jpg",27540,ativo,regressao_pisos,codigo encurtado na planilha: PR70671 casa PR7067 (FIX-001),
+pisos.csv,"ROCHA FORTE - R70031 - PISO BRIL RETIF HD 70070 70X70 CX 3,43MT² (A).jpg",16737,ativo,regressao_pisos,codigo encurtado: R70031 casa R7003; linha SEM Codigo Referencia — por isso a chave e Interno (DEC-008),
+pisos.csv,"ROCHA FORTE - R70031 - PISO BRIL RETIF HD 70070 70X70 CX 3,43MT².jpg",16737,ativo,regressao_pisos,codigo encurtado: R70031 casa R7003; linha SEM Codigo Referencia — por isso a chave e Interno (DEC-008),
+pisos.csv,"ROCHA FORTE - R70181 - PISO ABS RETIF R70181 70X70 CX 3,43MT² (A).jpg",27569,ativo,regressao_pisos,codigo encurtado na planilha: R70181 casa R7018 (FIX-001),
+pisos.csv,"ROCHA FORTE - R70181 - PISO ABS RETIF R70181 70X70 CX 3,43MT².jpg",27569,ativo,regressao_pisos,codigo encurtado na planilha: R70181 casa R7018 (FIX-001),
+pisos.csv,"TRIUNFO - 789669 - PISO BRIL BOLD HD TIJOLO SILVER 33X57 CX 2,50MT² (A).jpg",SEM_MATCH,ativo,regressao_pisos,789669 nao existe; antes casava 39182 pela medida (FIX-004),
+pisos.csv,"TRIUNFO - 789669 - PISO BRIL BOLD HD TIJOLO SILVER 33X57 CX 2,50MT².jpg",SEM_MATCH,ativo,regressao_pisos,789669 nao existe; antes casava 39182 pela medida (FIX-004),
+pisos.csv,"TRIUNFO - 816787 - PISO POL RETIF HD INFINITY 61X116 CX 2,14MT² (A).jpg",SEM_MATCH,ativo,regressao_pisos,816787 nao existe na referencia,
+pisos.csv,"TRIUNFO - 816787 - PISO POL RETIF HD INFINITY 61X116 CX 2,14MT² (A)v2.jpg",SEM_MATCH,ativo,regressao_pisos,816787 nao existe na referencia · variacao composta (A)v2,
+pisos.csv,"TRIUNFO - 816787 - PISO POL RETIF HD INFINITY 61X116 CX 2,14MT².jpg",SEM_MATCH,ativo,regressao_pisos,816787 nao existe na referencia,
+pisos.csv,"VIVA - VPC CREMA MI - PISO BRIL BOLD VPC CREMA MI 58X58 CX 2,35MT² (A).jpg",28662,ativo,regressao_pisos,"codigo com ESPACOS: nao vira ancora P1, casa por fuzzy ~93. Se um dia virar metodo=codigo, revise aqui",
+pisos.csv,"VIVA - VPC CREMA MI - PISO BRIL BOLD VPC CREMA MI 58X58 CX 2,35MT².jpg",28662,ativo,regressao_pisos,"codigo com ESPACOS: nao vira ancora P1, casa por fuzzy ~93. Se um dia virar metodo=codigo, revise aqui",
+pisos.csv,"ALMEIDA - 00611 - PISO ACET RETIF 32HDA60 32X62 CX 1,95MT² (A).jpg",29102,ativo,regressao_pisos,caso feliz: codigo numerico com zero a esquerda (FIX-005),
+pisos.csv,"ALMEIDA - 00491 - PISO BRIL RETIF 50HDA79 50X50 CX 2,00MT².jpg",28240,ativo,regressao_pisos,caso feliz: codigo numerico com zero a esquerda (FIX-005),
+pisos.csv,"DAMME - PR12147 - PISO PORC POL RETIF CAPRAIA 61X120 CX 2,20MT².jpg",27224,ativo,regressao_pisos,codigo alfanumerico PR12147,
+portas.csv,ABRILAR - 28413 - 60060075-U - KIT PORTA PRONTA FRISADA BRANCO PSS50 2 10X90CM.webp,SEM_MATCH,ativo,codigo_ausente,codigo nao cadastrado neste catalogo,
+portas.csv,ABRILAR - 28414 - 60060076-U - KIT PORTA PRONTA FRISADA BRANCO PSS50 2 10X80CM.webp,SEM_MATCH,ativo,codigo_ausente,codigo nao cadastrado neste catalogo,
+portas.csv,ABRILAR - 28415 - 60060003-U - KIT PORTA PRONTA LISA BRANCO PSS01 2 10X80CM.webp,SEM_MATCH,ativo,codigo_ausente,codigo nao cadastrado neste catalogo,
+portas.csv,ABRILAR - 28416 - 60060002-U - KIT PORTA PRONTA LISA BRANCO PSS01 2 10X70CM.webp,SEM_MATCH,ativo,codigo_ausente,codigo nao cadastrado neste catalogo,
+portas.csv,ABRILAR - 28417 - 60060077-U - KIT PORTA PRONTA FRISADA CURUPIXA PSS50 2 10X90CM.webp,SEM_MATCH,ativo,codigo_ausente,codigo nao cadastrado neste catalogo,
+portas.csv,ABRILAR - 28418 - 60060078-U - KIT PORTA PRONTA FRISADA CURUPIXA PSS03 2 10X80CM.webp,SEM_MATCH,ativo,codigo_ausente,codigo nao cadastrado neste catalogo,
+portas.csv,ABRILAR - 28420 - 60060067-U - KIT PORTA PRONTA LISA CURUPIXA PSS01 2 10X70CM.webp,SEM_MATCH,ativo,codigo_ausente,codigo nao cadastrado neste catalogo,
+portas.csv,ABRILAR - 28421 - 60060079-U - KIT PORTA PRONTA FRISADA BRANCO PSS07 2 10X90CM.webp,SEM_MATCH,ativo,codigo_ausente,codigo nao cadastrado neste catalogo,
+portas.csv,ABRILAR - 28422 - 60060080-U - KIT PORTA PRONTA FRISADA PSS07 BRANCO 2 10X80CM.webp,SEM_MATCH,ativo,codigo_ausente,codigo nao cadastrado neste catalogo,
+portas.csv,ABRILAR - 28423 - 60060081-U - KIT PORTA PRONTA CURUPIXA PSS07 2 10X80CM.webp,SEM_MATCH,ativo,codigo_ausente,codigo nao cadastrado neste catalogo,
+portas.csv,HB - 18500 - 5149 - PORTA POSTIGO 85X215X60 ALUM DIR BRANCA.webp,18500,ativo,medida_3_componentes,antes da 0.6.0 devolvia 18269 via '85X215X60' — medida virou codigo (FIX-007),
+portas.csv,HB - 20140 - 6061 - PORTA CORRER 2F C VIDRO 160X215X120 ACO ESQ.webp,20140,ativo,medida_3_componentes,antes da 0.6.0 devolvia 20137 via '160X215X120' — medida virou codigo (FIX-007),
+portas.csv,HB - 22901 - 7266 - VENEZIANA 3F QUAD 150X100X120 ACO MIX BRANCA.webp,22901,ativo,medida_3_componentes,antes da 0.6.0 devolvia 18276 via '150X100X120' — medida virou codigo (FIX-007),
+portas.csv,HB - 26295 - 7264 - VENEZIANA 3F QUAD 120X100X120 ACO MIX BRANCA.webp,26295,ativo,medida_3_componentes,antes da 0.6.0 devolvia 19914 via '120X100X120' — medida virou codigo (FIX-007),
+portas.csv,HB - 28602 - P7126 - PORTA LAMINADA ACO MIX 60X215X120 DIR.webp,SEM_MATCH,ativo,medida_3_componentes,antes da 0.6.0 devolvia 20137 via '60X215X120~160X215X120' — medida virou codigo (FIX-007),
+portas.csv,HB - 28767 - P6486 - VITRO CORRER 2F 100X100X052 S GR ALUMIARTE BRANCA.webp,SEM_MATCH,ativo,medida_3_componentes,antes da 0.6.0 devolvia 25181 via '100X100X052~100X' — medida virou codigo (FIX-007),
+portas.csv,HB - 28768 - P6487 - VITRO CORRER 2F 120X100X052 S GR ALUMIARTE BRANCA.webp,SEM_MATCH,ativo,medida_3_componentes,antes da 0.6.0 devolvia 25181 via '120X100X052~100X' — medida virou codigo (FIX-007),
+portas.csv,HB - 28994 - P6488 - VITRO CORRER 2F 150X100X052 S GR ALUMIARTE BRANCA.webp,SEM_MATCH,ativo,medida_3_componentes,antes da 0.6.0 devolvia 25181 via '150X100X052~100X' — medida virou codigo (FIX-007),
+portas.csv,SCHLINDWEIN - 20450 - 4643 - PORTA MADEIRA CURUPIXA FRISADA SCH 205 2100X80X35.webp,20450,ativo,medida_3_componentes,antes da 0.6.0 devolvia 20449 via '2100X80X35' — medida virou codigo (FIX-007),
+portas.csv,SCHLINDWEIN - 20451 - 4313 - PORTA MADEIRA CURUPIXA FRISADA SCH 207 2100X80X35.webp,20451,ativo,medida_3_componentes,antes da 0.6.0 devolvia 20449 via '2100X80X35' — medida virou codigo (FIX-007),
+pisos.csv,"ALMEIDA - 28084 - 29451 - PISO POL RETIF REAL BEIGE PL 61X61 CX 2,22MT².webp",28084,ativo,codigo_exato,match por codigo exato,
+pisos.csv,"ALMEIDA - 28097 - 05061 - PISO BRIL RETIF 32A08 32X62 CX 1,95MT².webp",28097,ativo,codigo_exato,match por codigo exato,
+pisos.csv,"ALMEIDA - 28101 - 09651 - PISO BRIL RETIF 32A13 32X62 CX 1,95MT².webp",28101,ativo,codigo_exato,match por codigo exato,
+pisos.csv,"ALMEIDA - 28240 - 00491 - PISO BRIL RETIF 50HDA79 50X50 CX 2,00MT².webp",28240,ativo,codigo_exato,match por codigo exato,
+pisos.csv,"ALMEIDA - 29102 - 00611 - PISO ACET RETIF 32HDA60 32X62 CX 1,95MT².webp",29102,ativo,codigo_exato,match por codigo exato,
+pisos.csv,"ALMEIDA - 29103 - 05011 - PISO BRIL RETIF 32A01 32X62 CX 1,95MT².webp",29103,ativo,codigo_exato,match por codigo exato,
+iluminacao.csv,AVANT - PENDENTE HASH ACO 1 X E27 COBRE-Photoroom.png,26053,ativo,fuzzy_sem_codigo,so descricao; fuzzy 76.7 acerta o produto,
+iluminacao.csv,AVANT - PENDENTE HASH ACO 1 X E27 PRETO-Photoroom.png,26052,ativo,fuzzy_sem_codigo,"par do anterior: PRETO x COBRE, cor discrimina",
+iluminacao.csv,AVANT - PENDENTE PRIMOUS SMOOTH 1 X E27-Photoroom.png,26048,ativo,fuzzy_sem_codigo,so descricao; fuzzy 75.7,
+iluminacao.csv,BLUMENAU - PENDENTE CANOPLA P GLOBO BOCA 10 PRETO-Photoroom.png,11976,ativo,fuzzy_sem_codigo,so descricao; fuzzy 81.0,
+iluminacao.csv,TASCHIBRA - LUMINARIA PENDENTE TD 3013 ACOBREADO 1XE27-Photoroom.png,21234,ativo,token_nao_codigo,"acerta pela razao ERRADA: ancora em 1XE27, nao em 3013; tem de continuar passando depois do FIX-010",
+iluminacao.csv,TASCHIBRA - LUMINARIA PENDENTE TD 3006 AMBAR 1XE27-Photoroom.png,SEM_MATCH,ativo,token_nao_codigo,"antes da 0.6.0 devolvia 21234 (TD 3013): 1XE27 e especificacao, nao codigo (FIX-010)",
+iluminacao.csv,TASCHIBRA - LUMINARIA PENDENTE TD 3025 1XE27-Photoroom.png,21236,ativo,token_nao_codigo,TD 3025 EXISTE no catalogo (21236); antes da 0.6.0 devolvia 21234 (TD 3013) pelo token 1XE27 (FIX-010),
+iluminacao.csv,TASCHIBRA - LUMINARIA PENDENTE TD 3001 AMBAR 1XE27-Photoroom.png,SEM_MATCH,ativo,token_nao_codigo,"antes da 0.6.0 devolvia 28292 (LUMINARIA SOFT LED), produto diferente (FIX-010)",
+iluminacao.csv,TASCHIBRA - LUMINARIA PENDENTE TD 591_1 1XE27-Photoroom.png,16549,ativo,token_nao_codigo,TD 591/1 existe no catalogo (16549); antes da 0.6.0 devolvia 21234 pelo token 1XE27 (FIX-010),
+portas.csv,ULLIAN - 28146 - A156.1 - PORTA COR LAT ESQ 213X150 C TRAV 2MOV 1FIXA.webp,SEM_MATCH,ativo,token_nao_codigo,28146 nao cadastrado; antes da 0.6.0 devolvia 23351 pelo token 1FIXA (FIX-010),
+portas.csv,DR MADEIRAS - 191 - PORTA MADEIRA LISA COMPENSADO 60.png,01560,ativo,codigo_curto,"codigo de 3 digitos, so vale no campo proprio e com a mesma marca (FIX-009)",
+portas.csv,SCHLINDWEIN - 116 - PORTA MADEIRA CURUPIXA EXTRA 2100X60X35.jpg,20447,ativo,codigo_curto,antes acertava pela razao errada: medida 2100X60X35 (FIX-009),
+portas.csv,DR MADEIRAS - 208 - PORTA MADEIRA LISA TAUARI 60.webp,SEM_MATCH,ativo,codigo_curto,208 nao existe no catalogo; o fuzzy resgatava com a 191 (FIX-009),
+portas.csv,DIVERSOS - 191 - ITEM DE OUTRA MARCA.webp,SEM_MATCH,ativo,codigo_curto,"SINTETICO: codigo curto igual, marca diferente, nao pode casar",
+portas.csv,ULLIAN - A130.2 - PORTA LAMINADA SVENT A130.2.png,24626,ativo,codigo_com_ponto,A130.2 era invisivel (FIX-009),
+portas.csv,GEROTTO - 1379.026.E - PORTA DE GIRO LAMINADA BASICA ESQ 210X057.png,26807,ativo,codigo_com_ponto,entrava truncado em 1379 e casava com a DIR (FIX-009),
+portas.csv,ULLIAN - 1810.1 - PORTA DE GIRO CALHA.png,26482,ativo,codigo_com_ponto,entrava truncado em 1810 e casava com a 1810.2 (FIX-009),
+portas.csv,ULLIAN - 1637.2 - PORTA MISTA 1637.2.webp,SEM_MATCH,ativo,codigo_com_ponto,so a 1637.1 existe; numero da descricao nao substitui o codigo declarado (DEC-012),
+portas.csv,ULLIAN - A187.1 - PORTA DE GIRO LAMBRI A187.1 ESQ 215 X 85 ALUMINIO.webp,SEM_MATCH,ativo,codigo_com_ponto,A187.1 nao existe; o fuzzy resgatava com a A183.1 (FIX-009),
+portas.csv,ESQUADROMIL - 25167 - VITRO BASC 50X50 ALUMINIO M. BORE.webp,25405,ativo,zero_comido,arquivo antigo sem o zero de 025167 (FIX-005),
+pisos.csv,"DURAG - 2585-A - PISO SEMIG POL RETIF ALVORADA BEGE-R70 70X90 CX 3,15MT².webp",28686,ativo,continencia,"2585 e prefixo do Interno 25850, de outro produto (FIX-008)",
+pisos.csv,"ROCHA FORTE - R70631 - PISO R7063 70X70 CX C 3,43 M².webp",27595,ativo,continencia,truncamento legitimo: R70631 casa R7063 (FIX-001),
+pisos.csv,"VIVA - VPC CREMA MI - PISO ESMALTADO 58X58 VPC CREMA CX 2,35M2.webp",28662,ativo,medida_3_componentes,"35M2, pedaco de 2,35M2, ancorava na 29253 (FIX-007)",
+pisos.csv,"EMBRAMACO - P45531 - PISO CALACATA ORO LUX P45531 46X100M CX C 2,73MT.webp",SEM_MATCH,ativo,medida_3_componentes,P45531 nao existe; 46X100M ancorava na 26259 (FIX-007),
+iluminacao.csv,UTRON - UT14-16 - PENDENTE ARAMADO CLASS BRANCO #_.webp,23832,ativo,codigo_com_ponto,UT14-16 era invisivel (FIX-009),
+iluminacao.csv,AVANT - 181820576 - ARANDELA ELEGANCE VERSATI LED 4W 3000K BIV PRETO.webp,SEM_MATCH,ativo,token_nao_codigo,"3000K, temperatura de cor, ancorava num cordao luminoso (FIX-007)",
+pisos.csv,ROCHA FORTE - PR70141 - PISO POL RETIF 70X70.webp,SEM_MATCH,ativo,continencia,"SINTETICO: R7014 esta no meio de PR70141, nao no comeco; nao pode casar (FIX-008)",
+portas.csv,ULLIAN - VITRO 1FIXA.webp,SEM_MATCH,ativo,token_nao_codigo,"SINTETICO: sem codigo declarado, 1FIXA ancorava na 23351 com nota 100 (FIX-010)",
+iluminacao.csv,OUROLUX - LAMPADA LED BIV 6500K.webp,SEM_MATCH,ativo,token_nao_codigo,"SINTETICO: sem codigo declarado, 6500K ancorava na 15982 com nota 100 (FIX-007)",
+iluminacao.csv,TUBOFORTE - LUMINARIA TUBOLAR PRETA 1X40 200A.webp,01836,ativo,token_nao_codigo,"SINTETICO: 200A e amperagem; lido como codigo, bloqueava o fuzzy certo (FIX-010)",
+pisos.csv,DAMME - 27385 - PR12118 - PISO PORC POL RETIF NERO MARQUINA 61X120 UNIDADE.webp,27385,ativo,codigo_repetido,SINTETICO: PR12118 esta em 27351 e 27385; o Interno desempata,
+pisos.csv,"DAMME - PR12118 - PISO PORC POL RETIF NERO MARQUINA 61X120 CX 2,20MT² (Ambiente).webp",27351,ativo,codigo_repetido,sem Interno no nome: PR12118 serve a 27351 (caixa) e 27385 (unidade),sim
+pisos.csv,"DELTA - 2504-A - PISO PORC ACET RETIF TERRA NERA-R84 IN 84X120 CX 3,00MT².webp",27309,ativo,codigo_repetido,sem Interno no nome: 2504-A serve a 27309 (piso) e 27371 (soleira),sim
+pisos.csv,PISO NERO MARQUINA PR12118.webp,27351,ativo,codigo_repetido,"SINTETICO: codigo no texto livre, sem campo proprio; empata do mesmo jeito",sim
+pisos.csv,DAMME - PR12118 - PISO PORC POLIDO NERO MARQUINA 61X120 UNIDADE.webp,27385,pendente,codigo_repetido,"a descricao diz UNIDADE, mas o empate fica com a primeira linha (caixa); hoje so avisa (DEC-017)",sim
+pisos.csv,DAMME - 27351 - PR12118 - PISO PORC POLIDO NERO MARQUINA 61X120 CX.webp,27351,ativo,codigo_repetido,SINTETICO: o Interno casa com a primeira linha; a outra vem depois e vale menos,
+pisos.csv,DELTA - 27371 - PR12118 - SOLEIRA TERRA NERA.webp,27371,ativo,codigo_repetido,SINTETICO: duas linhas empatam e uma terceira vale mais; o empate velho nao conta,
+pisos.csv,NERO MARQUINA PR12118 S08201MB.webp,27498,ativo,codigo_repetido,"SINTETICO: texto livre, o codigo mais longo vence depois de um empate",
+pisos.csv,VPC58015 NERO MARQUINA PR12118.webp,29253,ativo,codigo_repetido,"SINTETICO: texto livre, o codigo mais longo vence antes do empate",

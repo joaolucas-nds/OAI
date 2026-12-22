@@ -8,6 +8,13 @@ _(nada)_
 
 ---
 
+## [0.11.0] — 2026-12-22
+### Adicionado
+- **Código que está em mais de uma linha da planilha marca o arquivo como ambíguo** — ver DEC-017. A dica em «Por quê» mostra a linha usada e as outras, e a barra de status conta os casos.
+- Golden set: coluna `ambiguo` e 8 casos novos.
+
+---
+
 ## [0.10.0] — 2026-12-22
 ### Adicionado
 - **A tabela acompanha os arquivos** depois de cada ação e do desfazer, sem escanear de novo — ver DEC-016. O caminho completo aparece ao parar o mouse em «Nome original».

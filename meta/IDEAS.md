@@ -35,7 +35,7 @@ Tokens como PISO, CX, RETIF, MT² aparecem em quase todas as linhas e não ajuda
 Exibir qual código/token casou e o score parcial de cada componente. Transparência ajuda o usuário a confiar (ou desconfiar) e a calibrar o threshold.
 
 ### 2026-05-31 — Alerta de ambiguidade
-Quando duas linhas da planilha têm score muito próximo para o mesmo arquivo, acender sinal (a "luz amarela" que o usuário mencionou) e pedir decisão manual em vez de escolher silenciosamente.
+Quando duas linhas da planilha têm score muito próximo para o mesmo arquivo, acender sinal (a "luz amarela" que o usuário mencionou) e pedir decisão manual em vez de escolher silenciosamente. O sinal existe para semelhança (DEC-009) e para código repetido (DEC-017); escolher entre as candidatas na própria tabela ainda não.
 
 ### 2026-05-31 — Threshold de exibição ≠ threshold de seleção
 Mostrar matches fracos (para revisão) sem selecioná-los automaticamente. Dois controles separados.

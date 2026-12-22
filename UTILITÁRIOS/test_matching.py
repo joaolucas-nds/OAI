@@ -22,6 +22,9 @@ TRÊS DECISÕES QUE ESTE ARQUIVO CARREGA
      correção entrar, o caso vira `ativo` no mesmo commit. Assim um defeito
      conhecido vive no teste, não só na prosa — e o portão continua honesto.
 
+A coluna `ambiguo` diz se o motor deve avisar que mais de uma linha serve: `sim`, ou
+vazia para não. Aviso faltando reprova, e aviso sobrando também (DEC-017).
+
 Chave de verdade: a coluna `Interno`, nunca o índice da linha (DEC-008).
 
 Código de saída: 0 se todos os ATIVOS passam, 1 se algum ativo falha, 2 se o
@@ -107,6 +110,12 @@ def main() -> int:
         morrer(f"{golden_csv} não tem a(s) coluna(s) {sorted(faltando)}. "
                f"Golden set em formato antigo? Ver DEC-010.")
 
+    if "ambiguo" not in golden.columns:
+        golden["ambiguo"] = ""
+    estranhos = set(golden["ambiguo"].str.strip()) - {"", "sim"}
+    if estranhos:
+        morrer(f"{golden_csv}: a coluna 'ambiguo' só aceita 'sim' ou vazio; achei {sorted(estranhos)}.")
+
     cache: dict = {}
     acertos_ativos = total_ativos = 0
     falhas_ativos, pendentes_falhando, pendentes_passando = [], [], []
@@ -119,7 +128,7 @@ def main() -> int:
 
         res = motor.buscar(arquivo, threshold)
         obtido = ids[res.indice] if res.indice is not None else SEM_MATCH
-        passou = obtido == esperado
+        passou = obtido == esperado and res.ambiguo == (linha["ambiguo"].strip() == "sim")
         caso = (arquivo, esperado, obtido, res, str(linha.get("estrato", "")),
                 str(linha.get("observacao", "")), nomes)
 
@@ -150,6 +159,7 @@ def main() -> int:
             print(f"      esperado : {esperado}")
             print(f"      obtido   : {obtido}  (score={res.score} via {res.metodo}"
                   f"{', codigo ' + repr(res.codigo_casado) if res.codigo_casado else ''})")
+            print(f"      ambiguo  : {'sim' if res.ambiguo else 'nao'}")
             if res.indice is not None:
                 print(f"      linha    : {nomes[res.indice][:62]}")
             print(f"      nota     : {obs}\n")

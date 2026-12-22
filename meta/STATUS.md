@@ -7,7 +7,7 @@
 ---
 
 ## Versão Atual
-**[0.10.0]** — 2026-12-22 — A tabela acompanha os arquivos depois de cada ação e do desfazer, sem escanear de novo (DEC-016). Versão anterior [0.9.1] (ações e desfazer, FIX-012) no CHANGELOG.
+**[0.11.0]** — 2026-12-22 — Arquivo cujo código está em mais de uma linha da planilha aparece como ambíguo (DEC-017). Versão anterior [0.10.0] (a tabela acompanha as ações, DEC-016) no CHANGELOG.
 
 ## ✅ Funcionando
 - **GUI usa o motor v2** — `main.py` importa `matching_engine.py` e `spreadsheet_loader.py` de `UTILITÁRIOS/`; nada de motor embutido restando (WO 0005, 2026-09-05).
@@ -19,7 +19,7 @@
 - **Medida e especificação não ancoram**: `85X215X60`, `80X80CM`, `3000K`, `1XE27`, `1FIXA`, `35M2` (FIX-004, FIX-007, FIX-010).
 - **Código truncado, nos dois sentidos, só pelo começo** — `PR70671↔PR7067`, `R70181↔R7018` (FIX-001, FIX-008).
 - **Sufixos compostos** (`(A)v2`) detectados e reescritos preservando ordem.
-- **Golden set + harness** (`UTILITÁRIOS/test_matching.py`): **81/81 ativos** contra `test/referencias/{pisos,portas,iluminacao}.csv`, **0 pendentes**. O motor da 0.5.0 faz 51/81 nos mesmos casos. Roda **sem argumentos** e devolve 0/1/2. Chave é o `Interno` (DEC-008); texto de matching composto pelo harness (DEC-010). **Verde significa "não regrediu", não "está certo".**
+- **Golden set + harness** (`UTILITÁRIOS/test_matching.py`): **88/88 ativos** contra `test/referencias/{pisos,portas,iluminacao}.csv`, **1 pendente** (o empate que a descrição resolveria, DEC-017). Confere também o aviso de ambíguo, faltando ou sobrando. Roda **sem argumentos** e devolve 0/1/2. Chave é o `Interno` (DEC-008); texto de matching composto pelo harness (DEC-010). **Verde significa "não regrediu", não "está certo".**
 - **Texto de matching automático na GUI** — opção padrão de «Col. matching»; a escolha manual continua valendo e fica salva (DEC-013).
 - **Aviso de coluna corrompida** na GUI, com «Não» por padrão: dispara em 001, 010 e 012, e não em 007 e 011 *[medido por instrumento]*.
 - **Linha sem descrição na coluna do novo nome**: usa o texto montado; se a planilha não tem descrição nenhuma, mantém o nome do arquivo. Célula âmbar, `⚠` em «Por quê» e contagem na barra de status (DEC-015).
@@ -28,14 +28,14 @@
 - **Tabela acompanha as ações**: depois de agir ou desfazer, «Nome original» e a dica com o caminho mostram o arquivo como está no disco. Marcações e nomes editados à mão ficam. Dá para encadear ações sem escanear de novo (DEC-016).
 - **Desfazer** devolve nome e pasta do último lote, conta o que voltou e diz o que não voltou. Cópias não são apagadas (FIX-012).
 - (Herdado da GUI, agora 0.4.4) carregamento CSV/XLSX, 5 ações, log+desfazer, sufixos configuráveis, persistência.
-- **Transparência do match na tabela** — coluna "Por quê" (resumo por método + tooltip com os componentes do score, na célula e no Score), alerta âmbar de ambiguidade sem mexer no checkbox, e aba "Sem correspondência" agrupada por motivo com contagem (WO 0006, 2026-09-05). Ambiguidade fim-a-fim ainda sem verificação de instrumento — a referência congelada tem 0 casos ambíguos.
+- **Transparência do match na tabela** — coluna "Por quê" (resumo por método + tooltip com os componentes do score, na célula e no Score), alerta âmbar de ambiguidade sem mexer no checkbox, e aba "Sem correspondência" agrupada por motivo com contagem (WO 0006, 2026-09-05). Ambiguidade provada de ponta a ponta desde a 0.11.0, no golden set e no teste da janela.
 
 ## 🔧 Em Progresso
 - _(nada em progresso)_
 
 ## ❌ Quebrado / Com Problema
 - **Coluna `Descrição` como matching na GUI é fraca** *[medido por instrumento, 2026-12-22]*: em Portas e Janelas, 82 de 140 arquivos ficam sem o match que deveriam ter e 1 casa com a linha errada (`1810.1` → `1810.2`), porque ela não traz o código em campo próprio. Com `Código Referência` ou `Nome Imagem`: 0 erros. **Usar o automático.**
-- **Código repetido no catálogo de Pisos** *[medido por instrumento]*: `PR12118` (27351 caixa, 27385 unidade) e `2504-A` (27309 piso, 27371 soleira). O motor fica com a primeira linha sem avisar; atinge 13 imagens de `Pisos-antigo`.
+- **Código repetido no catálogo** *[medido por instrumento]*: `PR12118` (27351 caixa, 27385 unidade) e `2504-A` (27309 piso, 27371 soleira) em Pisos; `1404010809` em Elétricos e `1698` em Ferramentas, sem imagem afetada. O motor avisa e fica com a primeira linha: 13 imagens de `Pisos-antigo`, das quais 1 fica errada (`PR12118 … UNIDADE`, que recebe a linha da caixa).
 - **`Nome Imagem` corrompida em 3 das 6 planilhas CSV** (001 Elétricos, 010 Portas e Janelas, 012 Impermeabilizantes): todas as linhas terminam na mesma descrição. O matching não depende mais dela, e a GUI avisa se ela for usada como novo nome. O conserto da fórmula é do dono, na planilha.
 - **Arquivos renomeados antes da 0.9.0 podem ter nome trocado**, se a tabela foi ordenada antes da ação (FIX-011). *[não verificado: nada no nome denuncia a troca; só olhando a imagem]*
 - **A GUI oferece `.xls` e não abre**: o loader usa `openpyxl`, que só lê `.xlsx` *[medido por instrumento com `SCHNEIDER.xls` e `Iluminação.xls`]*.
@@ -43,7 +43,8 @@
 - **Pesos não calibrados formalmente**: os pesos atuais (`PesosScore`) passam no golden set, mas não foram otimizados; valores são razoáveis, não ótimos.
 
 ## 📋 Backlog (curto prazo — itens acionáveis)
-- [ ] Marcar como ambíguo o arquivo cujo código existe em duas linhas do catálogo. Seria o primeiro caso real de ambiguidade.
+- [ ] No empate de código, escolher a linha pela descrição em vez da primeira. Resolveria o caso `pendente` do golden set.
+- [ ] Conferir com o dono os códigos repetidos: `1404010809` está em 28556 e 29230 com a mesma descrição (cadastro duplicado? *[deduzido]*).
 - [ ] Desfazer não remove as subpastas vazias que a ação criou.
 - [ ] Ler `.xls` no loader (pede a biblioteca `xlrd`) ou tirar a opção do diálogo.
 - [ ] Fazer sonda e inventário lerem subpastas em qualquer nível e planilhas `.xls`.
@@ -59,4 +60,4 @@
 Contado desde 2026-12-22: erros que chegaram a um commit — por WO **0**, por bloco **0**; WOs seguidas paradas por conteúdo **0**. Um erro, ou duas paradas seguidas, suspende o método.
 
 ## 💬 Última conversa
-**2026-12-22 (Conversa 2, chat com a pasta vinculada):** 0.9.1 conferida (`69c3e8f`, publicada pelo bloco). Em seguida, a tabela que acompanha as ações (DEC-016, versão 0.10.0), também pelo bloco. Próxima frente sugerida: marcar como ambíguo o código que existe em duas linhas do catálogo.
+**2026-12-22 (Conversa 2, chat com a pasta vinculada):** 0.10.0 conferida (`08c5be1`, publicada pelo bloco). Em seguida, o aviso de código repetido (DEC-017, versão 0.11.0), também pelo bloco. Próxima frente sugerida: escolher pela descrição quando o código empata.

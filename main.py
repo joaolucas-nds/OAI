@@ -287,6 +287,7 @@ class ThreadVarredura(QThread):
                     "componentes": res.componentes,
                     "codigo_casado": res.codigo_casado,
                     "ambiguo": res.ambiguo,
+                    "outras_linhas": [self.motor.nomes_planilha[i] for i in res.empatadas],
                 })
 
             # Ordena por score decrescente
@@ -549,8 +550,19 @@ def resumir_match(item: dict) -> tuple[str, str]:
 
     if ambiguo:
         curto = f"⚠ ambíguo · {curto}"
+        outras = item.get("outras_linhas")
+        if outras:
+            motivo = (
+                f"este código serve a {len(outras) + 1} linhas da planilha.\n"
+                f"Foi usada a primeira:\n  • {item.get('nome_planilha', '')}\n"
+                "Também serve:\n" + "\n".join(f"  • {o}" for o in outras[:5])
+                + (f"\n  … e mais {len(outras) - 5}" if len(outras) > 5 else "")
+                + "\nSe for outra, corrija o «Novo nome» na tabela."
+            )
+        else:
+            motivo = "o segundo melhor candidato ficou dentro da margem."
         detalhe += (
-            "\n\nAMBÍGUO: o segundo melhor candidato ficou dentro da margem.\n"
+            f"\n\nAMBÍGUO: {motivo}\n"
             "A linha continua marcada, mas confira antes de executar."
         )
     if item.get("aviso_nome"):
@@ -1474,9 +1486,11 @@ class JanelaPrincipal(QMainWindow):
         ])
         self.abas.setCurrentIndex(0)
         avisos = sum(1 for c in correspondencias if c.get("aviso_nome"))
+        ambiguos = sum(1 for c in correspondencias if c.get("ambiguo"))
         self.status.showMessage(
             f"Varredura concluída: {len(correspondencias)} correspondências encontradas."
             + (f" {avisos} sem descrição na coluna do novo nome (em âmbar)." if avisos else "")
+            + (f" {ambiguos} ambíguo(s): ordene por «Por quê» e confira." if ambiguos else "")
         )
 
     def _on_erro_varredura(self, msg: str):

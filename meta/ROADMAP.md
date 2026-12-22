@@ -19,7 +19,7 @@
 - [x] Criar golden set inicial (24 casos críticos) + harness que reporta % de acerto. *(0.4.0)*  → expandir para a pasta completa segue pendente.
 - [x] Score com transparência: motor devolve componentes/código casado/ambiguidade. *(0.4.0, falta exibir na UI)*
 - [x] **Integrar o motor v2 na GUI** (trocar o `MotorMatching` embutido pela importação do módulo). *(0.4.3, WO 0005)*
-- [x] Exibir transparência na tabela (componentes, código casado, alerta de ambiguidade). *(0.4.4, WO 0006, DEC-009 — coluna "Por quê" + tooltip + alerta âmbar; detecção de ambiguidade fim-a-fim ainda sem instrumento)*
+- [x] Exibir transparência na tabela (componentes, código casado, alerta de ambiguidade). *(0.4.4, WO 0006, DEC-009 — coluna "Por quê" + tooltip + alerta âmbar; ambiguidade fim-a-fim provada na 0.11.0, DEC-017)*
 - [x] Golden set estratificado: 60 casos, três referências, portão por status. *(0.5.0, DEC-010)*
 - [x] Corrigir FIX-007 a FIX-010 e zerar os pendentes. *(0.6.0, WO 0008, DEC-012)*
 - [x] Medir o motor nas imagens ainda não vistas. *(0.6.0: 1.171 de 1.179; faltam as 8 de `SCHNEIDER`)*

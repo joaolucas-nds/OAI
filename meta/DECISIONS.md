@@ -476,3 +476,25 @@ Ao fim da ação e do desfazer, cada linha passa a apontar para onde o arquivo e
 - ⚠️ Em «Copiar» e «Renomear + copiar», a linha segue o original, não a cópia.
 - ⚠️ As linhas continuam marcadas depois da ação. Repetir a mesma ação de renomear ou mover não muda nada; repetir uma cópia cria outra cópia.
 - ⚠️ O que muda fora do programa só aparece ao escanear de novo.
+
+---
+
+## DEC-017 — Código em mais de uma linha marca o arquivo como ambíguo
+**Data:** 2026-12-22 · **Status:** aceita (pedido do dono: «Marque como ambíguo o arquivo cujo código existe em duas linhas do catálogo»)
+
+### Contexto
+No match por código, o motor ficava com a primeira linha sem avisar. A ambiguidade só era calculada no caminho por semelhança.
+
+### Decisão
+É ambíguo o arquivo em que duas ou mais linhas **empatam no melhor resultado**, e não todo código repetido. Se o nome traz o `Interno`, ele desempata e não há aviso. A linha escolhida continua sendo a primeira. `Resultado.empatadas` leva as outras para a dica da tabela. O sinal é o da DEC-009: âmbar, `⚠`, linha marcada.
+
+### Medição *[medido por instrumento]*
+1.184 arquivos contra seis planilhas: 13 empates, todos de `PR12118` e `2504-A`. Nenhum aviso a mais. Nas cinco planilhas `Baixar`, nenhum arquivo mudou de linha em relação ao motor da 0.10.0.
+
+### Alternativas consideradas
+- **Não casar no empate** — rejeitada: 12 dos 13 já recebem a linha certa.
+- **Escolher pela descrição** — adiada: muda a linha escolhida, não só o aviso. Está no backlog, com um caso `pendente` no golden set.
+
+### Consequências
+- ✅ O golden set passa a reprovar aviso faltando e aviso sobrando.
+- ⚠️ O mesmo critério vale para código truncado que serve a duas linhas. Não há caso real nas pastas de hoje.
