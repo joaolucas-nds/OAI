@@ -124,12 +124,26 @@ def sanitizar_nome_arquivo(nome: str) -> str:
     return re.sub(r'\s+', ' ', REGEX_CHARS_PROIBIDOS.sub('_', nome)).strip()
 
 
-def nome_sem_colisao(pasta_destino: Path, nome_arquivo: str) -> str:
+def mesmo_arquivo(a: Path, b: Path) -> bool:
+    """True se os dois caminhos são o mesmo arquivo no disco (no Windows, 'X' e 'x' são)."""
+    try:
+        return a.samefile(b)
+    except OSError:
+        return False
+
+
+def nome_sem_colisao(pasta_destino: Path, nome_arquivo: str, atual: Path | None = None) -> str:
     """
     Garante nome único na pasta destino adicionando _01, _02 etc se necessário.
+
+    `atual` é o arquivo que vai receber o nome: ele não colide consigo mesmo. Sem isso,
+    quem já tinha o nome certo virava '..._01' a cada renomeação (FIX-012).
     """
-    caminho = pasta_destino / nome_arquivo
-    if not caminho.exists():
+    def livre(nome: str) -> bool:
+        p = pasta_destino / nome
+        return not p.exists() or (atual is not None and mesmo_arquivo(p, atual))
+
+    if livre(nome_arquivo):
         return nome_arquivo
 
     stem = Path(nome_arquivo).stem
@@ -137,7 +151,7 @@ def nome_sem_colisao(pasta_destino: Path, nome_arquivo: str) -> str:
     contador = 1
     while True:
         novo = f"{stem}_{contador:02d}{sufixo_ext}"
-        if not (pasta_destino / novo).exists():
+        if livre(novo):
             return novo
         contador += 1
 
@@ -293,7 +307,7 @@ class ThreadAcao(QThread):
 
     progresso = Signal(int)
     log_entrada = Signal(dict)
-    concluido = Signal(int, int)   # (sucessos, erros)
+    concluido = Signal(int, int, int)   # (sucessos, erros, sem mudança)
     erro_fatal = Signal(str)
 
     def __init__(self, itens: list[dict], acao: str, pasta_base_destino: str):
@@ -306,134 +320,108 @@ class ThreadAcao(QThread):
         self.acao = acao
         self.pasta_base_destino = Path(pasta_base_destino) if pasta_base_destino else None
 
+    def _pasta_final(self, origem: Path, categoria: str) -> Path:
+        """
+        Pasta de destino do arquivo.
+
+        'renomear' puro fica sempre na pasta do arquivo. As outras usam a pasta base, ou
+        a do próprio arquivo se não há base, mais a subpasta da categoria se houver.
+        """
+        if self.acao == "renomear":
+            return origem.parent
+        base = self.pasta_base_destino or origem.parent
+        return base / sanitizar_nome_arquivo(categoria) if categoria else base
+
+    def _executar(self, origem: Path, novo_nome: str, categoria: str) -> dict:
+        """
+        Executa a ação num arquivo e devolve o que vai para o log.
+
+        O destino é decidido por inteiro ANTES de tocar no arquivo. `reverter` guarda
+        (onde está, onde estava) para o desfazer; None quando não há o que reverter,
+        porque cópia não se apaga.
+        """
+        if self.acao not in ("renomear", "copiar", "mover", "renomear_copiar", "renomear_mover"):
+            raise ValueError(f"Ação desconhecida: {self.acao}")
+        if not origem.exists():
+            raise FileNotFoundError(f"Arquivo não encontrado: {origem}")
+
+        # Sanitiza de novo: o nome pode ter sido editado na tabela, e uma barra ali
+        # mandaria o arquivo para outra pasta.
+        nome = sanitizar_nome_arquivo(novo_nome) if "renomear" in self.acao else origem.name
+        if not nome:
+            raise ValueError("novo nome vazio")
+
+        pasta = self._pasta_final(origem, categoria)
+        pasta.mkdir(parents=True, exist_ok=True)
+        mesma_pasta = pasta.resolve() == origem.parent.resolve()
+
+        if self.acao == "copiar":
+            if mesma_pasta:   # FIX-002
+                nome = f"{origem.stem}_copia{origem.suffix}"
+            destino = pasta / nome_sem_colisao(pasta, nome)
+            shutil.copy2(str(origem), str(destino))
+            return self._registro(origem, destino, None)
+
+        if self.acao == "renomear_copiar" and not mesma_pasta:
+            # Os dois nomes são resolvidos à parte: livre no destino não quer dizer
+            # livre na origem (FIX-012).
+            renomeado = origem.parent / nome_sem_colisao(origem.parent, nome, origem)
+            destino = pasta / nome_sem_colisao(pasta, nome)
+            mudou = renomeado.name != origem.name
+            if mudou:
+                origem.rename(renomeado)
+            try:
+                shutil.copy2(str(renomeado), str(destino))
+            except Exception:
+                if mudou:   # não deixa a ação pela metade
+                    renomeado.rename(origem)
+                raise
+            return self._registro(origem, destino, (renomeado, origem) if mudou else None)
+
+        # renomear, mover, renomear_mover, e renomear_copiar sem outra pasta: um
+        # deslocamento só, direto do lugar atual para o final.
+        destino = pasta / nome_sem_colisao(pasta, nome, origem)
+        if mesma_pasta and destino.name == origem.name:
+            return self._registro(origem, origem, None, "sem mudança: já está com este nome e nesta pasta")
+        shutil.move(str(origem), str(destino))
+        return self._registro(origem, destino, (destino, origem))
+
+    def _registro(self, origem: Path, destino: Path | None,
+                  reverter: tuple[Path, Path] | None, status: str = "sucesso") -> dict:
+        """Entrada do log. `destino` None = a ação falhou."""
+        return {
+            "arquivo_original": str(origem),
+            "arquivo_novo": destino.name if destino else "",
+            "pasta_original": str(origem.parent),
+            "pasta_nova": str(destino.parent) if destino else "",
+            "destino_final": str(destino) if destino else "",
+            "acao": self.acao,
+            "status": status,
+            "reverter": reverter,
+        }
+
     def run(self):
         total = len(self.itens)
-        sucessos = erros = 0
+        sucessos = erros = sem_mudanca = 0
 
         for i, item in enumerate(self.itens):
             self.progresso.emit(int((i + 1) / total * 100))
-            timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-            caminho_orig = Path(item["caminho_original"])
-            novo_nome = item["novo_nome"]
-            pasta_destino_nome = item.get("pasta_destino", "")
-
+            origem = Path(item["caminho_original"])
             try:
-                if not caminho_orig.exists():
-                    raise FileNotFoundError(f"Arquivo não encontrado: {caminho_orig}")
-
-                # ── Determina pasta destino ─────────────────────────────────
-                # Para renomear in-place: sempre usa a pasta do arquivo original
-                # Para copiar/mover: usa pasta_base_destino / subcategoria
-                #                    se não há base, usa pasta_do_arquivo / subcategoria
-                envolve_destino = self.acao in ("copiar", "mover", "renomear_copiar", "renomear_mover")
-
-                if envolve_destino:
-                    if self.pasta_base_destino:
-                        if pasta_destino_nome:
-                            pasta_final = self.pasta_base_destino / sanitizar_nome_arquivo(pasta_destino_nome)
-                        else:
-                            pasta_final = self.pasta_base_destino
-                    else:
-                        # Sem pasta base definida: usa subpasta da categoria dentro da pasta original
-                        if pasta_destino_nome:
-                            pasta_final = caminho_orig.parent / sanitizar_nome_arquivo(pasta_destino_nome)
-                        else:
-                            pasta_final = caminho_orig.parent
+                registro = self._executar(origem, item["novo_nome"], item.get("pasta_destino", ""))
+                if registro["status"] == "sucesso":
+                    sucessos += 1
                 else:
-                    # "renomear" puro: sempre na mesma pasta
-                    pasta_final = caminho_orig.parent
-
-                pasta_final.mkdir(parents=True, exist_ok=True)
-
-                # Nome do arquivo no destino
-                nome_destino = novo_nome if "renomear" in self.acao else caminho_orig.name
-                nome_final = nome_sem_colisao(pasta_final, nome_destino)
-                destino = pasta_final / nome_final
-
-                # ── Executa a ação ──────────────────────────────────────────
-                if self.acao == "renomear":
-                    caminho_orig.rename(caminho_orig.parent / nome_final)
-                    destino_real = str(caminho_orig.parent / nome_final)
-
-                elif self.acao == "copiar":
-                    # Evita copiar sobre si mesmo
-                    if destino.resolve() == caminho_orig.resolve():
-                        nome_final = nome_sem_colisao(pasta_final, Path(nome_destino).stem + "_copia" + caminho_orig.suffix)
-                        destino = pasta_final / nome_final
-                    shutil.copy2(str(caminho_orig), str(destino))
-                    destino_real = str(destino)
-
-                elif self.acao == "mover":
-                    shutil.move(str(caminho_orig), str(destino))
-                    destino_real = str(destino)
-
-                elif self.acao == "renomear_copiar":
-                    # 1. Renomeia in-place
-                    novo_orig = caminho_orig.parent / nome_final
-                    if novo_orig != caminho_orig:
-                        caminho_orig.rename(novo_orig)
-                    # 2. Copia para destino (só se for pasta diferente)
-                    if pasta_final.resolve() != novo_orig.parent.resolve():
-                        destino_copia = pasta_final / nome_sem_colisao(pasta_final, nome_final)
-                        shutil.copy2(str(novo_orig), str(destino_copia))
-                        destino_real = str(destino_copia)
-                    else:
-                        destino_real = str(novo_orig)
-
-                elif self.acao == "renomear_mover":
-                    # 1. Renomeia in-place
-                    novo_orig = caminho_orig.parent / nome_final
-                    if novo_orig != caminho_orig:
-                        caminho_orig.rename(novo_orig)
-                    # 2. Move para destino (só se for pasta diferente)
-                    if pasta_final.resolve() != novo_orig.parent.resolve():
-                        destino_mov = pasta_final / nome_sem_colisao(pasta_final, nome_final)
-                        shutil.move(str(novo_orig), str(destino_mov))
-                        destino_real = str(destino_mov)
-                    else:
-                        destino_real = str(novo_orig)
-
-                else:
-                    raise ValueError(f"Ação desconhecida: {self.acao}")
-
-                sucessos += 1
-                self.log_entrada.emit({
-                    "arquivo_original": str(caminho_orig),
-                    "arquivo_novo": nome_final,
-                    "pasta_original": str(caminho_orig.parent),
-                    "pasta_nova": str(pasta_final),
-                    "destino_final": destino_real,
-                    "acao": self.acao,
-                    "status": "sucesso",
-                    "timestamp": timestamp,
-                })
-
-            except PermissionError:
-                erros += 1
-                self.log_entrada.emit({
-                    "arquivo_original": str(caminho_orig),
-                    "arquivo_novo": novo_nome,
-                    "pasta_original": str(caminho_orig.parent),
-                    "pasta_nova": "",
-                    "destino_final": "",
-                    "acao": self.acao,
-                    "status": "erro: arquivo em uso",
-                    "timestamp": timestamp,
-                })
+                    sem_mudanca += 1
             except Exception as e:
                 erros += 1
-                self.log_entrada.emit({
-                    "arquivo_original": str(caminho_orig),
-                    "arquivo_novo": novo_nome,
-                    "pasta_original": str(caminho_orig.parent),
-                    "pasta_nova": "",
-                    "destino_final": "",
-                    "acao": self.acao,
-                    "status": f"erro: {e}",
-                    "timestamp": timestamp,
-                })
+                motivo = "arquivo em uso" if isinstance(e, PermissionError) else e
+                registro = self._registro(origem, None, None, f"erro: {motivo}")
+                registro["arquivo_novo"] = item["novo_nome"]
+            registro["timestamp"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            self.log_entrada.emit(registro)
 
-        self.concluido.emit(sucessos, erros)
+        self.concluido.emit(sucessos, erros, sem_mudanca)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -920,43 +908,50 @@ class AbaLog(QWidget):
         self._ultimo_lote_inicio = len(self.entradas)
 
     def _desfazer(self):
-        lote = self.entradas[self._ultimo_lote_inicio:]
+        """Devolve nome e lugar aos arquivos do último lote, e conta o que de fato voltou."""
+        inicio = self._ultimo_lote_inicio
+        lote = [(i, e) for i, e in enumerate(self.entradas[inicio:], inicio)
+                if e.get("reverter") and e["status"] == "sucesso"]
         if not lote:
-            QMessageBox.information(self, "Desfazer", "Nenhum lote recente para desfazer.")
+            QMessageBox.information(
+                self, "Desfazer",
+                "Nada para desfazer no último lote.\n"
+                "Só renomear e mover se desfazem; cópias não são apagadas.")
             return
 
         resp = QMessageBox.question(
             self, "Desfazer",
-            f"Reverter {len(lote)} operação(ões) do último lote?\n\n"
-            "Apenas operações de renomear e mover podem ser desfeitas.",
+            f"Devolver {len(lote)} arquivo(s) do último lote ao nome e à pasta de antes?\n\n"
+            "Cópias criadas no lote não são apagadas.",
             QMessageBox.Yes | QMessageBox.No,
         )
         if resp != QMessageBox.Yes:
             return
 
-        erros = []
-        for entrada in reversed(lote):
-            acao = entrada.get("acao", "")
-            destino_final = entrada.get("destino_final", "")
-            original = entrada.get("arquivo_original", "")
-            if not destino_final or not original:
-                continue
+        revertidos, erros = 0, []
+        for i, entrada in reversed(lote):
+            atual, original = entrada["reverter"]
             try:
-                p_destino = Path(destino_final)
-                p_original = Path(original)
-                if p_destino.exists() and not p_original.exists():
-                    if "mover" in acao:
-                        shutil.move(str(p_destino), str(p_original))
-                    else:
-                        p_destino.rename(p_original)
+                if not atual.exists():
+                    raise FileNotFoundError("o arquivo não está mais onde a operação o deixou")
+                if original.exists() and not mesmo_arquivo(original, atual):
+                    raise FileExistsError("já existe outro arquivo com o nome antigo")
+                shutil.move(str(atual), str(original))
             except Exception as e:
-                erros.append(str(e))
+                erros.append(f"{original.name}: {e}")
+                continue
+            revertidos += 1
+            entrada["status"] = "desfeito"
+            self.tabela.item(i, 5).setText("desfeito")   # tabela não ordenável: linha = índice
 
+        resumo = f"{revertidos} arquivo(s) revertido(s)."
         if erros:
-            QMessageBox.warning(self, "Desfazer parcial",
-                                "Alguns arquivos não puderam ser revertidos:\n" + "\n".join(erros[:10]))
+            resto = f"\n… e mais {len(erros) - 10}" if len(erros) > 10 else ""
+            QMessageBox.warning(
+                self, "Desfazer parcial",
+                f"{resumo}\n{len(erros)} não voltaram:\n" + "\n".join(erros[:10]) + resto)
         else:
-            QMessageBox.information(self, "Desfazer", "Operações revertidas com sucesso.")
+            QMessageBox.information(self, "Desfazer", resumo)
 
     def _exportar(self):
         if not self.entradas:
@@ -1470,14 +1465,16 @@ class JanelaPrincipal(QMainWindow):
         self.thread_acao.concluido.connect(self._on_acao_concluida)
         self.thread_acao.start()
 
-    def _on_acao_concluida(self, sucessos: int, erros: int):
+    def _on_acao_concluida(self, sucessos: int, erros: int, sem_mudanca: int):
         self.aba_correspondencias.progresso.setVisible(False)
         self.status.showMessage(
-            f"Operação concluída: {sucessos} arquivo(s) com sucesso, {erros} erro(s)."
+            f"Operação concluída: {sucessos} arquivo(s) com sucesso, {erros} erro(s), "
+            f"{sem_mudanca} sem mudança."
         )
         QMessageBox.information(
             self, "Concluído",
             f"✔ {sucessos} arquivo(s) processado(s) com sucesso.\n"
+            f"{str(sem_mudanca) + ' já estava(m) certo(s) e não mudou(aram).' if sem_mudanca else ''}\n"
             f"{'⚠ ' + str(erros) + ' erro(s). Verifique o Log.' if erros else ''}"
         )
 

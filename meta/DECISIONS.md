@@ -420,6 +420,24 @@ Custo: com «Col. novo nome» vazia, o arquivo recebe o texto montado, com a des
 
 ---
 
+## FIX-012 — Ações e desfazer erravam em nome ocupado, nome já certo e cópia
+**Data:** 2026-12-22 · **Status:** resolvida na 0.9.1
+
+- **Sintomas** *[medidos por instrumento, na 0.9.0]*:
+  - arquivo que já tinha o nome certo virava `..._01`, porque colidia consigo mesmo;
+  - renomear + copiar e renomear + mover só olhavam se o nome estava livre no destino; ocupado na pasta de origem, no Linux o outro arquivo era **apagado**. No Windows, o `rename` recusa e a ação dá erro *[pela documentação do Python, não medido]*;
+  - desfazer renomear + copiar trazia a cópia de volta e deixava o original com o nome novo;
+  - desfazer dizia «revertidas com sucesso» mesmo sem reverter nada;
+  - se a cópia falhava, o arquivo ficava renomeado e sem desfazer;
+  - barra num nome editado à mão mandava o arquivo para outra pasta;
+  - copiar para a própria pasta gerava `_01`, não o `_copia` do FIX-002.
+- **Causa raiz:** o destino era decidido em etapas, com o arquivo já alterado, e o log não guardava o que mudou de lugar: o desfazer deduzia isso do destino, que numa cópia é outro arquivo.
+- **Solução:** `_executar` decide o destino antes de tocar no arquivo e devolve `reverter`, o par (onde está, onde estava). O desfazer usa só esse par.
+- **Mantido:** desfazer não apaga cópias. Apagar é destrutivo, e a mensagem agora avisa.
+- **Lição:** o desfazer nunca tinha sido testado, e a mensagem de sucesso escondia isso.
+
+---
+
 ## DEC-015 — Linha sem descrição usa o texto montado, com sinal
 **Data:** 2026-12-22 · **Status:** aceita (pedido do dono: «Nas linhas sem descrição, use o texto montado e sinalize na tabela»)
 

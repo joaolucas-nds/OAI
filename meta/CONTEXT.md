@@ -28,7 +28,7 @@ Ferramenta desktop (Windows) que organiza arquivos em massa usando uma planilha 
 - **Testes:** golden set + harness (`UTILITÁRIOS/test_matching.py`, sem argumentos; o alvo vivo está no STATUS) — ver DEC-008 e DEC-010
 
 ## Build e validação (a rede deste projeto)
-- **Rede automática:** `python UTILITÁRIOS/test_matching.py`, sem argumentos. Sai com 0 (todos os ativos passaram), 1 (regressão) ou 2 (insumo inválido). Mudou `main.py` ou `spreadsheet_loader.py`: rode também `python UTILITÁRIOS/test_gui.py` (a janela, sem monitor; 0 ou 1) e `python -m pyflakes main.py` (FIX-006).
+- **Rede automática:** `python UTILITÁRIOS/test_matching.py`, sem argumentos. Sai com 0 (todos os ativos passaram), 1 (regressão) ou 2 (insumo inválido). Mudou `main.py` ou `spreadsheet_loader.py`: rode também `python UTILITÁRIOS/test_gui.py` (a janela, sem monitor; 0 ou 1), `python UTILITÁRIOS/test_actions.py` (as ações sobre arquivos e o desfazer; 0 ou 1) e `python -m pyflakes main.py` (FIX-006).
 - **Linha de base:** `test/golden_set.csv` contra `test/referencias/`, curados à mão; nenhum comando os regrava (DEC-010).
 - **Na tela, pelo dono:** a janela, os tooltips e as cores da tabela, e as ações sobre arquivos reais.
 - **O que o ambiente do chat não mostra:** a janela do PySide6 num monitor e o `.exe` do PyInstaller. O motor, o loader e o harness rodam lá.
@@ -49,7 +49,8 @@ OrganizadorArquivos/
 │   ├── matching_engine.py        # MOTOR v2: MotorMatching, Resultado, PesosScore — puro Python, sem PySide6/pandas
 │   ├── spreadsheet_loader.py     # carregar_planilha(), compor_texto_matching() — loader e texto de matching únicos (GUI + harness)
 │   ├── test_matching.py          # harness do golden set (ver test/)
-│   └── test_gui.py               # teste da janela sem monitor (DEC-014)
+│   ├── test_gui.py               # teste da janela sem monitor (DEC-014)
+│   └── test_actions.py           # teste das 5 ações e do desfazer, em pasta temporária (FIX-012)
 ├── test/
 │   ├── referencias/              # catálogos congelados: pisos, portas, iluminacao — ver DEC-010
 │   └── golden_set.csv            # casos com referencia, id_esperado (Interno) e status

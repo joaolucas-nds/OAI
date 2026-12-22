@@ -28,6 +28,8 @@
 - **mover** — move para a pasta destino.
 - **renomear_copiar** — renomeia in-place e copia o renomeado para a pasta destino.
 - **renomear_mover** — renomeia in-place e move o renomeado para a pasta destino.
+- **sem mudança** — status do log: o arquivo já tinha o nome e a pasta certos, e não foi tocado.
+- **desfeito** — status do log: a ação foi revertida pelo botão Desfazer. Cópias não são apagadas.
 
 ## Scorers do RapidFuzz (referência rápida)
 - **token_sort_ratio** — ordena os tokens e compara; sensível a conteúdo extra (não infla com subconjunto).

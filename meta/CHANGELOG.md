@@ -8,6 +8,16 @@ _(nada)_
 
 ---
 
+## [0.9.1] — 2026-12-22
+### Corrigido
+- **Ações sobre arquivos e desfazer** — FIX-012. Quem já tem o nome certo não vira mais `_01`; o desfazer de renomear + copiar devolve o arquivo certo; a mensagem do desfazer conta só o que voltou; falha na cópia não deixa a ação pela metade; barra no nome editado à mão não muda o arquivo de pasta.
+
+### Adicionado
+- `UTILITÁRIOS/test_actions.py`: teste das 5 ações e do desfazer sobre arquivos de verdade.
+- Status «sem mudança» e «desfeito» no log, e a contagem dos sem mudança na mensagem final.
+
+---
+
 ## [0.9.0] — 2026-12-22
 ### Corrigido
 - **Arquivo renomeado com o nome de outro produto quando a tabela estava ordenada** — FIX-011. Atingia renomear, copiar com novo nome e a seleção.
