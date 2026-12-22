@@ -4,10 +4,18 @@
 > **Cresce**: entradas novas no topo. Registra só o que foi de fato concluído/entregue.
 
 ## [Não lançado]
-### Planejado
-- Correção do motor para FIX-007 a FIX-010 (WO 0008).
+_(nada)_
+
+---
+
+## [0.6.0] — 2026-12-22
+### Corrigido
+- **Match errado com nota 100 em Portas e Janelas** (23 de 140 → 0) — FIX-007, FIX-008, FIX-009, FIX-010, ver DEC-012. Medida, especificação e pedaço de outro código deixam de ancorar; código curto ou com ponto passa a ser lido.
 
 ### Modificado
+- O código declarado em campo próprio no nome tem precedência. Se não existe na planilha, o arquivo vai para «Código não cadastrado», sem resgate por semelhança.
+- Golden set de 60 para 81 casos, todos ativos.
+- `config.json`, que a GUI cria na raiz, entra no `.gitignore`.
 - **KCM v1.122.0 → v1.173.0** e adoção do método C (DEC-011). Entram `meta/GUIA-DO-KIT.md` e a skill `/sondar`; `CEREBRO.md`, Instruções, skills e molde de WO passam à versão nova. Nenhum código mudou.
 
 ---

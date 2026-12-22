@@ -292,28 +292,28 @@ O golden set dava 24/24 medindo só o catálogo de Pisos. Nos nomes de 4 campos 
 ---
 
 ## FIX-007 — Medida de três componentes e unidade colada viram código
-**Data:** 2026-12-22 · **Status:** medido; correção na WO 0008 · 10 casos `pendente`
+**Data:** 2026-12-22 · **Status:** resolvida na 0.6.0 (DEC-012)
 
 `REGEX_MEDIDA` só cobre `NNxNN` com fronteira logo após os dígitos. Vazam como código: três componentes (`85X215X60`, `120X100X052`, `213X150X13CM`), unidade colada (`80X80CM`, `10X90CM`, `160MM`), medida cortada (`100X`, `213X`) e temperatura de cor (`3000K`). Responde por **22 das 23** falhas de Portas e Janelas. Exemplo: `HB - 18500 - PORTA POSTIGO 85X215X60 ... DIR` casa com a linha 18269, a porta ESQ, pelo "código" `85X215X60`. É a FIX-004 incompleta.
 
 ---
 
 ## FIX-008 — Continência de código sem âncora casa no meio da string
-**Data:** 2026-12-22 · **Status:** medido; correção na WO 0008
+**Data:** 2026-12-22 · **Status:** resolvida na 0.6.0 (DEC-012)
 
 `_match_codigo` aceita substring em qualquer posição. A FIX-001 queria truncamento (`PR70671` ↔ `PR7067`, prefixo). Exemplos: `3001` dentro de `15130010` (luminária TD 3001 casou com LUMINARIA SOFT LED, no catálogo certo); `4000` dentro de `489440007`, `0381` dentro de `EB80381` (contra o catálogo errado).
 
 ---
 
 ## FIX-009 — Código curto ou com ponto não é extraído
-**Data:** 2026-12-22 · **Status:** medido; correção na WO 0008 · sem caso no golden set ainda
+**Data:** 2026-12-22 · **Status:** resolvida na 0.6.0 (DEC-012)
 
 `REGEX_CODIGO` exige um dígito seguido de mais três alfanuméricos sem pontuação. Ficam invisíveis `191`, `10`, `A402.0`, `VB88`, `DPR032`, `UT14-16`. *[medido por instrumento]* Códigos invisíveis: Portas e Janelas **37 de 97**, Iluminação 9 de 63, Pisos 2 de 112. Dos 50 códigos com ponto de Portas, 25 são invisíveis; os outros (`2394.0`) entram truncados (`2394`). **Cuidado ao corrigir:** baixar o mínimo de caracteres faria `10` e `3` casarem com quase tudo; código curto só é confiável pela **posição** no nome.
 
 ---
 
 ## FIX-010 — Especificação técnica tratada como código
-**Data:** 2026-12-22 · **Status:** medido; correção na WO 0008 · 5 casos `pendente`
+**Data:** 2026-12-22 · **Status:** resolvida na 0.6.0 (DEC-012)
 
 `1XE27` (uma lâmpada, soquete E27) é extraído como código: `TD 3006`, `TD 3025` e `TD 591/1` casam com a linha do `TD 3013`. Na mesma família, `1FIXA` fez `ULLIAN - 28146` casar com 23351. O caso `TD 3001` está no mesmo estrato, mas a causa dele é a FIX-008.
 
@@ -338,3 +338,28 @@ O projeto estava no KCM v1.122.0, escrito para um chat que lia uma cópia achata
 
 ### Consequências
 Mudança pequena perde a segunda leitura do Code. O freio é o alarme: um erro que chegue a um commit, ou duas WOs seguidas paradas por conteúdo, suspende o método (contagem no STATUS).
+
+---
+
+## DEC-012 — Código se lê no campo próprio; texto livre é segunda opção
+**Data:** 2026-12-22 · **Status:** aceita (pedido do dono: «escreva a WO 0008»; desenho do assistente)
+
+### Contexto
+FIX-007 a FIX-010 pareciam quatro defeitos de regex. A leitura dos 1.179 nomes mostrou uma causa comum: o nome já diz qual é o código, num campo próprio (`MARCA - INTERNO - CÓDIGO - DESCRIÇÃO`), e o motor o ignorava e caçava qualquer coisa parecida com código no texto inteiro.
+
+### Decisão
+1. **Campo primeiro.** Os campos logo após a marca com forma de código são os códigos declarados. Casam por igualdade, sem mínimo de tamanho; com menos de 4 caracteres, só com a mesma marca.
+2. **Código declarado manda.** Se não existe no catálogo, o arquivo fica sem match. Número da descrição não o substitui: `ULLIAN - 1637.2` casava com a 1637.1, a porta do lado oposto.
+3. **Texto livre sem falsos códigos.** Medidas, unidades e especificações saem do texto antes da extração.
+4. **Truncamento só pelo começo**, com 4 caracteres no mínimo, ou 6 se for só dígitos: `2585` é o começo do Interno `25850`, de outro produto.
+
+### Alternativas consideradas
+- **Só corrigir as regex** — resolveria FIX-007, 008 e 010, mas não o FIX-009: baixar o mínimo faria `10` casar com quase tudo.
+- **Usar só o `Interno`** — os nomes de 3 campos, maioria das pastas antigas, não o trazem.
+
+### Consequências
+*[medido por instrumento]* Portas e Janelas: 23 erros em 140 → 0; sem a coluna `Interno`, 54 → 0. Pisos: 0 em 112, sem mudança. Códigos de catálogo invisíveis: 48 → 1 (`VPC CREMA MI`, que casa por fuzzy). As mudanças de resultado nas 1.171 imagens foram lidas uma a uma; nenhuma piorou.
+
+Custos aceitos: (a) com a coluna `Descrição` na GUI há mais arquivos sem match (53 → 82 de 140 em Portas), em troca de menos linhas erradas (24 → 1); (b) catálogo sem `Interno` e linha sem código (16737) deixa de casar pelo `R7003` da descrição; (c) código repetido no catálogo ainda fica com a primeira linha, sem aviso.
+
+**Lição:** o golden set passou inteiro na primeira versão da correção, e ela ainda tinha três erros. Só a leitura dos resultados que **não** mudaram os mostrou. E teste que passa não prova que protege: seis trechos do motor podiam ser removidos sem nada falhar. Cinco ganharam caso próprio, e um era código morto e saiu.

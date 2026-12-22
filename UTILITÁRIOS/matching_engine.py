@@ -5,7 +5,11 @@ Separado da GUI (DEC-002 / ROADMAP F2). Não importa PySide6: pode ser testado
 isoladamente com um golden set.
 
 Hierarquia de decisão (DEC-001):
-  P1. Código de referência (âncora) — bidirecional, confiança 100.
+  P1. Código de referência (âncora), confiança 100, em duas passadas (DEC-012):
+      a) CAMPO: em 'MARCA - INTERNO - CÓDIGO - DESCRIÇÃO' o código está num campo
+         próprio; casa por igualdade, qualquer que seja o tamanho (FIX-009).
+      b) TEXTO LIVRE: códigos caçados no nome inteiro, sem medidas nem
+         especificações (FIX-007/010), por igualdade ou truncamento (FIX-001/008).
   P2. Score fuzzy PONDERADO (DEC-002) — substitui o token_set_ratio puro que
       inflava nota para subconjuntos.
 
@@ -37,6 +41,25 @@ REGEX_CODIGO = re.compile(r'\b([A-Za-z]{0,4}\d[\dA-Za-z]{3,})\b')
 # Medida/dimensão: 70X70, 32X62, 57,3X57,3, 61X120 etc.
 REGEX_MEDIDA = re.compile(r'\b(\d{1,3}(?:,\d+)?X\d{1,3}(?:,\d+)?)\b', re.IGNORECASE)
 
+# Trechos que PARECEM código e não são. Saem do texto ANTES da extração: filtrar
+# depois não funciona, porque a REGEX_CODIGO corta a medida em pedaços ('100X').
+_NUM_UN = r'\d{1,4}(?:[.,]\d+)?(?:MM|CM|M)?'
+REGEX_NAO_CODIGO = re.compile(
+    r'(?<![A-Z0-9.,])(?:'
+    # medida de 2+ componentes: 85X215X60, 213X150X13CM, 100X 120, 100X150X
+    rf'{_NUM_UN}(?:\s*X\s*{_NUM_UN})+X?(?:CX)?'
+    r'|\d{1,4}(?:MM|CM|KG|KW|W|V|K|LM|ML|PCS?)'    # unidade colada: 160MM, 3000K
+    r'|\d{1,3}(?:AH|A|L|G|M)'                      # 200A, 100L
+    r'|\d{1,2}X[A-Z]\d{2}'                         # lâmpada x soquete: 1XE27
+    r'|\d{1,2}[A-Z]{3,}'                           # contagem + palavra: 1FIXA, 2BITS
+    r')(?![A-Z0-9])',
+    re.IGNORECASE,
+)
+
+# Campo que É um código: uma palavra com dígito, mais um rótulo curto opcional
+# ('RT57011 MI'). Pontuação interna faz parte: A402.0, 101.120.Q, UT14-16, 591/1.
+REGEX_CAMPO_CODIGO = re.compile(r'(?=[^\s]*\d)([A-Z0-9][A-Z0-9./_\-]*)(?: [A-Z]{1,3})?', re.IGNORECASE)
+
 # Tokens comuns demais para discriminar (peso reduzido na cobertura).
 # Aparecem em quase toda linha do catálogo de pisos.
 STOPWORDS_CATALOGO = {
@@ -44,7 +67,8 @@ STOPWORDS_CATALOGO = {
     "POL", "ACET", "BRIL", "SEMIG", "ABS", "GRANIL", "PORC", "IN", "OUT",
 }
 
-GUARDA_COMPRIMENTO_CODIGO = 4  # comprimento mínimo p/ considerar continência
+GUARDA_COMPRIMENTO_CODIGO = 4  # mínimo p/ aceitar truncamento e p/ dispensar a marca
+GUARDA_TRUNCADO_NUMERICO = 6   # idem, código só de dígitos: 2335 é prefixo de Interno alheio
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -71,26 +95,48 @@ def normalizar_texto(texto: str) -> str:
 
 def extrair_codigos(texto: str) -> list[str]:
     """
-    Extrai códigos alfanuméricos (lista em maiúsculas), EXCLUINDO dimensões.
+    Caça códigos no texto livre (lista em maiúsculas), EXCLUINDO o que só parece código.
 
-    Dimensões (70X70, 33X57) e fragmentos de medida (50MT de '2,50MT²') NÃO são
-    códigos de referência e não podem ancorar o match — senão linhas de mesma
-    medida casariam entre si (bug detectado no golden set: 61838→39182 via 33X57).
+    Medidas (85X215X60), unidades coladas (80X80CM, 3000K) e especificações (1XE27,
+    1FIXA) não podem ancorar o match: valem confiança 100 e fariam produtos de mesma
+    medida casarem entre si (FIX-004, FIX-007, FIX-010).
     """
-    brutos = [m.upper() for m in REGEX_CODIGO.findall(texto)]
-    medidas = extrair_medidas(texto)
-    resultado = []
-    for c in brutos:
-        if c in medidas:
-            continue
-        # Fragmento de medida tipo '50MT', '95MT', '30MT' (vem de '2,50MT²')
-        if re.fullmatch(r'\d{2}MT\d*', c):
-            continue
-        # Dimensão isolada tipo '50X50' que escapou da regex de medida
-        if re.fullmatch(r'\d{1,3}X\d{1,3}', c):
-            continue
-        resultado.append(c)
-    return resultado
+    limpo = REGEX_NAO_CODIGO.sub(' ', texto)
+    # Fragmento de área: '50MT' vem de '2,50MT²', '35M2' vem de '2,35M2'
+    return [c for c in (m.upper() for m in REGEX_CODIGO.findall(limpo))
+            if not re.fullmatch(r'\d{2}MT?\d*', c)]
+
+
+def normalizar_codigo(codigo: str) -> str:
+    """Uniformiza a pontuação do código: nome de arquivo não aceita '/', vira '_' ou '-'."""
+    return re.sub(r'[./_\-]+', '.', codigo.upper()).strip('.')
+
+
+def sem_zero_esquerda(codigo: str) -> str:
+    """'025167' -> '25167'. Só para código numérico; há arquivo antigo com o zero comido (FIX-005)."""
+    return codigo.lstrip('0') if codigo.isdigit() else codigo
+
+
+def extrair_campos(texto: str) -> tuple[str, list[str]]:
+    """
+    Lê (marca, códigos declarados) de 'MARCA - INTERNO - CÓDIGO - DESCRIÇÃO'.
+
+    Os códigos são os campos logo após a marca que têm forma de código. A leitura para
+    no primeiro que não tem, e o último campo é sempre descrição: um ' - ' no meio da
+    descrição ('CARRARA CRISTAL - R53 CX') não vira código. Texto de um campo só com
+    forma de código é a coluna de código pura, escolhida na GUI.
+    """
+    campos = [c.strip() for c in texto.split(' - ')]
+    if len(campos) == 1:
+        m = REGEX_CAMPO_CODIGO.fullmatch(campos[0])
+        return "", [m.group(1).upper()] if m else []
+    codigos = []
+    for campo in campos[1:-1]:
+        m = REGEX_CAMPO_CODIGO.fullmatch(campo)
+        if not m:
+            break
+        codigos.append(m.group(1).upper())
+    return re.sub(r'[^A-Z0-9]', '', campos[0].upper()), codigos
 
 
 def extrair_medidas(texto: str) -> set[str]:
@@ -270,8 +316,51 @@ class MotorMatching:
         self.nomes_planilha = [limpar_valor_planilha(n) for n in nomes_planilha]
         self.nomes_norm = [normalizar_texto(n) for n in self.nomes_planilha]
         self.codigos_planilha = [extrair_codigos(n) for n in self.nomes_planilha]
+        self.campos_planilha = [
+            (marca, [normalizar_codigo(c) for c in cods])
+            for marca, cods in map(extrair_campos, self.nomes_planilha)
+        ]
 
-    # ── Match por código (bidirecional, FIX-001) ──────────────────────────
+    # ── Match por campo (FIX-009) ──────────────────────────────────────────
+    def _match_campo(self, marca: str, codigos: list[str]) -> tuple[int | None, str]:
+        """
+        Casa os códigos DECLARADOS em campo próprio, por igualdade.
+
+        Vence a linha com mais campos iguais (Interno + código), depois a de mesma
+        marca. Código curto ('10', '191') só vale com a marca igual: sozinho, ele
+        coincide com qualquer catálogo.
+        """
+        originais = {normalizar_codigo(c): c for c in codigos}  # a tela mostra como no nome
+        melhor_idx, melhor_cod, melhor_peso = None, "", (0, 0, False)
+        for idx, (marca_plan, cods_plan) in enumerate(self.campos_planilha):
+            mesma_marca = bool(marca) and marca == marca_plan
+            iguais = [c for c in originais if c in cods_plan]
+            # Zero comido no nome do arquivo vale menos que a igualdade exata.
+            sem_zero = [] if iguais else [
+                c for c in originais if len(c) >= GUARDA_COMPRIMENTO_CODIGO
+                and any(sem_zero_esquerda(c) == sem_zero_esquerda(p) for p in cods_plan)
+            ]
+            achados = [c for c in iguais or sem_zero
+                       if mesma_marca or not marca_plan or len(c) >= GUARDA_COMPRIMENTO_CODIGO]
+            if not achados:
+                continue
+            peso = (1 if iguais else 0, len(achados), mesma_marca)
+            if melhor_idx is None or peso > melhor_peso:
+                melhor_idx, melhor_cod, melhor_peso = idx, originais[achados[-1]], peso
+        return melhor_idx, melhor_cod
+
+    # ── Match no texto livre (bidirecional, FIX-001) ──────────────────────
+    @staticmethod
+    def _truncado(a: str, b: str) -> bool:
+        """
+        True se um código é o COMEÇO do outro (PR7067 ↔ PR70671), nos dois sentidos.
+
+        Só o começo: no meio, '3001' casa com '15130010', produto sem relação (FIX-008).
+        """
+        curto, longo = sorted((a, b), key=len)
+        minimo = GUARDA_TRUNCADO_NUMERICO if curto.isdigit() else GUARDA_COMPRIMENTO_CODIGO
+        return len(curto) >= minimo and longo.startswith(curto)
+
     def _match_codigo(self, codigos_arquivo: list[str]) -> tuple[int | None, str]:
         melhor_idx = None
         melhor_comp = 0
@@ -280,9 +369,7 @@ class MotorMatching:
             for idx, cods_plan in enumerate(self.codigos_planilha):
                 for cod_plan in cods_plan:
                     exato = (cod_arq == cod_plan)
-                    plan_em_arq = (len(cod_plan) >= GUARDA_COMPRIMENTO_CODIGO and cod_plan in cod_arq)
-                    arq_em_plan = (len(cod_arq) >= GUARDA_COMPRIMENTO_CODIGO and cod_arq in cod_plan)
-                    if exato or plan_em_arq or arq_em_plan:
+                    if exato or self._truncado(cod_arq, cod_plan):
                         comp = max(len(cod_arq), len(cod_plan))
                         # match exato tem prioridade sobre continência de mesmo comprimento
                         peso = comp + (1 if exato else 0)
@@ -296,8 +383,23 @@ class MotorMatching:
     def buscar(self, nome_arquivo: str, threshold: float) -> Resultado:
         base, sufixo = separar_sufixos(Path(nome_arquivo).stem, self.sufixos_cfg)
         codigos_arquivo = extrair_codigos(base)
+        marca, declarados = extrair_campos(base)
+        planilha_tem_campos = any(cods for _, cods in self.campos_planilha)
+        # Arquivo que DECLARA o código é procurado só por ele. Número solto na descrição
+        # não o substitui: 'ULLIAN - 1637.2' casaria com a 1637.1, a porta do outro lado.
+        if declarados and planilha_tem_campos:
+            codigos_arquivo = declarados
 
-        # P1 — código
+        # P1a — código declarado em campo próprio
+        if declarados:
+            idx, cod = self._match_campo(marca, declarados)
+            if idx is not None:
+                return Resultado(
+                    indice=idx, score=100.0, metodo="código",
+                    base=base, sufixo_original=sufixo, codigo_casado=cod,
+                )
+
+        # P1b — código no texto livre
         if codigos_arquivo:
             idx, cod = self._match_codigo(codigos_arquivo)
             if idx is not None:
@@ -313,7 +415,7 @@ class MotorMatching:
         # (ex: 39184 casando com 39182). Mas só bloqueia se o código existe nos
         # códigos DA PLANILHA em algum lugar — se nenhuma linha tem código algum,
         # o catálogo é descrição-pura e o fuzzy deve rodar.
-        planilha_tem_codigos = any(self.codigos_planilha)
+        planilha_tem_codigos = planilha_tem_campos or any(self.codigos_planilha)
         if codigos_arquivo and planilha_tem_codigos:
             return Resultado(
                 indice=None, score=0.0, metodo="código_ausente",

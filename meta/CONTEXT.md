@@ -71,8 +71,12 @@ OrganizadorArquivos/
 O matching é **hierárquico**, em duas prioridades:
 
 **Prioridade 1 — Código de referência (âncora segura).**
-Extrai sequências alfanuméricas do nome do arquivo via regex `\b([A-Za-z]{0,4}\d[\dA-Za-z]{3,})\b` — captura `1660730013300`, `PR12147`, `00611`, `32HDA60`. Compara com os códigos extraídos da coluna de matching da planilha, de forma **BIDIRECIONAL**: match exato, código-da-planilha contido no código-do-arquivo (`PR7067 ⊂ PR70671`), ou código-do-arquivo contido no da planilha. Match por código → confiança 100.
-- Motivo do bidirecional: no CSV real do usuário, a planilha às vezes tem o código "encurtado" (`PR7067`) enquanto o arquivo tem o completo (`PR70671`). Sem checar os dois sentidos, esses casos falhavam (FIX-001).
+Match por código vale confiança 100. São duas passadas (DEC-012):
+1. **Campo próprio.** Em `MARCA - INTERNO - CÓDIGO - DESCRIÇÃO` (ou sem o Interno), os campos logo após a marca que têm forma de código são os códigos **declarados**. Casam por igualdade, com a pontuação normalizada (`591/1` = `591_1`) e aceitando zero à esquerda comido. Vence a linha com mais campos iguais, depois a de mesma marca. Código com menos de 4 caracteres exige a mesma marca.
+2. **Texto livre.** Só procura no nome inteiro se o arquivo não declara código, ou se a planilha não tem campos. A regex `\b([A-Za-z]{0,4}\d[\dA-Za-z]{3,})\b` roda depois de `REGEX_NAO_CODIGO` retirar medidas, unidades e especificações. Casa por igualdade ou por **truncamento**: um código é o começo do outro, nos dois sentidos.
+
+Código do arquivo que não existe na planilha dá `código_ausente` (DEC-006): nem o fuzzy nem um número da descrição o resgatam.
+- Motivo do truncamento nos dois sentidos: no CSV real do usuário, a planilha às vezes tem o código "encurtado" (`PR7067`) enquanto o arquivo tem o completo (`PR70671`). Sem checar os dois sentidos, esses casos falhavam (FIX-001).
 
 **Prioridade 2 — Fuzzy (quando não há código ou ele falha).**
 Compara a *base* do nome do arquivo (sem extensão, sem sufixo, normalizada) com a coluna de matching da planilha.
@@ -85,13 +89,13 @@ Compara a *base* do nome do arquivo (sem extensão, sem sufixo, normalizada) com
 **Exemplo completo:**
 - Arquivo: `ALMEIDA - 00611 - PISO ACET RETIF 32HDA60 32X62 (A).jpg`
 - `separar_sufixos` → base=`ALMEIDA - 00611 - PISO ACET RETIF 32HDA60 32X62`, sufixo=`(A)`
-- P1 extrai `00611` → encontra a linha da planilha → confiança 100
+- P1 lê `00611` no campo de código → encontra a linha da planilha → confiança 100
 - novo nome = valor da coluna escolhida + sufixo reescrito (`(A)`→`(Ambiente)`)
 - resultado: `ALMEIDA - 00611 - PISO ACET RETIF 32HDA60 32X62 CX 1,95MT² (Ambiente).jpg`
 
 ## Arquitetura — pontos-chave
 - Motor de matching hierárquico (código→fuzzy) — ver DEC-001.
-- Bidirecionalidade do match por código — ver FIX-001.
+- Código lido por campo, truncamento só pelo começo — ver DEC-012, FIX-001 e FIX-008.
 - Escolha de scorer fuzzy é o ponto fraco atual — ver DEC-002 e STATUS.
 - GUI em abas + 2 QThreads (varredura e ação) para não travar — ver DEC-003.
 - Sistema de sufixos configurável e persistido — ver DEC-004.
@@ -100,17 +104,17 @@ Compara a *base* do nome do arquivo (sem extensão, sem sufixo, normalizada) com
 1. **Usar `token_set_ratio` como scorer fuzzy** — parece ótimo porque "ignora ordem", mas retorna **100 sempre que uma string é subconjunto da outra**, independentemente de quanto texto extra a outra tenha. Resultado: nome curto/genérico ganha nota altíssima contra entradas longas da planilha → "alto valor para pouca semelhança". É a causa raiz do fuzzy ruim atual. → Usar abordagem ponderada (ver DEC-002).
 2. **Comparar o nome do arquivo COM o sufixo ainda colado** — `(A)`, `v2` viram ruído e baixam o score do match correto. → Sempre `separar_sufixos()` antes de comparar.
 3. **Deixar `* # +` da planilha entrarem no matching/nome** — sujam tanto o score quanto o nome final do arquivo. → `limpar_valor_planilha()` sempre.
-4. **Match por código unidirecional** — só checar `cod_plan in cod_arq` perde os casos inversos. → Bidirecional sempre (FIX-001).
+4. **Match por código num sentido só, ou em qualquer posição** — num sentido, perde os casos inversos (FIX-001); em qualquer posição, `3001` casa com `15130010` (FIX-008). → Dois sentidos, sempre pelo começo.
 5. **Copiar arquivo sobre si mesmo** em `renomear_copiar`/`renomear_mover` quando a pasta destino é a mesma do original → checar `pasta_final.resolve() == origem.parent.resolve()` antes (FIX-002).
 6. **Layout PySide6 com tudo numa `QHBoxLayout` só** — combos e slider se sobrepõem em telas estreitas. → Agrupar em `QGroupBox` com sub-linhas e `setFixedWidth` nos labels (FIX-003).
 7. **Ler CSV do Google Sheets sem `utf-8-sig`** — vira `CÃ³digo ReferÃªncia`. → Detectar encoding (chardet) com fallback `utf-8-sig`.
-8. **Deixar a regex de código capturar dimensões** — `33X57`, `50MT²` parecem código e fazem produtos de mesma medida casarem entre si (confiança 100 falsa). → Excluir medidas/dimensões de `extrair_codigos` (FIX-004). Medida é campo discriminante (DEC-005), nunca âncora de código.
+8. **Deixar a regex de código capturar dimensões** — `33X57`, `50MT²` parecem código e fazem produtos de mesma medida casarem entre si (confiança 100 falsa). → Retirar do texto **antes** da extração (`REGEX_NAO_CODIGO`; FIX-004, FIX-007): filtrar depois deixa passar pedaços como `100X` e `35M2`. Medida é campo discriminante (DEC-005), nunca âncora de código.
 9. **Assumir que medida é ruído / que a ferramenta é só para pisos** — FALSO: 27 medidas distintas em 80 linhas; a ferramenta atende vários grupos de produto. Medida discrimina e a planilha varia por grupo. → Tratar medida como campo discriminante com penalidade de divergência (DEC-005).
 10. **Deduzir a estrutura do repositório a partir do mount** *(só no canal de reserva; com a pasta vinculada, leia o disco e o `git log`)* — O mount do Projeto é ACHATADO: não tem subpastas, então `meta/CEREBRO.md` chega como `CEREBRO.md` e `.claude/skills/wrap/SKILL.md` chega como `SKILL__wrap.md`. Deduzir layout daí produz conclusão errada sobre o repo real (já custou uma volta inteira: gerou-se uma "limpeza" de arquivos que já estavam nos lugares certos). → **Ler `_MANIFEST_OAI.md` primeiro**: ele mapeia cada nome plano ao caminho original, traz a raiz em disco e uma foto do Git (último commit, modificados, não rastreados). Nomes com ponto inicial chegam com `_` (`.gitignore` → `_gitignore`).
 11. **Carregar a planilha sem forçar texto** — coluna cujos valores são todos numéricos (código interno, código de referência) é inferida `int64` pelo pandas, e `00611` vira `611` **antes** de qualquer `str()` do código. Não dá erro, não avisa — o zero à esquerda só falta no nome final do arquivo ou no match por código (FIX-005). → `carregar_planilha()` em `UTILITÁRIOS/spreadsheet_loader.py` sempre lê com `dtype=str` + `keep_default_na=False`. É o loader único; não reintroduza uma segunda leitura solta em `main.py` ou no harness.
 12. **Tratar `UTILITÁRIOS/` como candidato a virar pacote Python** — o nome tem acento (não é identificador Python válido), então `import UTILITÁRIOS.matching_engine` não funciona. → `main.py` faz `sys.path.insert(0, str(Path(__file__).resolve().parent / "UTILITÁRIOS"))` e importa `matching_engine`/`spreadsheet_loader` direto, com `# noqa: E402` nos imports (dependem do `sys.path` da linha acima, não podem subir). Virar pacote de verdade (`core/` + `__init__.py`) é mudança de nome de pasta — decisão do dono, registrada no backlog, não faça sozinho.
 13. **Confiar em golden set de um catálogo só** — 24/24 em Pisos conviveu com 16,4% de erro em Portas e Janelas. → Cada catálogo escreve código e medida de um jeito; mudança no motor se mede em todos (DEC-010).
-14. **Medir pasta contra o catálogo errado** — a continência de código (FIX-008) fabrica matches com score 100 entre catálogos sem relação (arandela × extensor de cabo). → Contagem de matches não prova que a planilha é a certa.
+14. **Medir pasta contra o catálogo errado** — até a 0.5.0, a continência de código (FIX-008) fabricava matches com score 100 entre catálogos sem relação (arandela × extensor de cabo). → Contagem de matches não prova que a planilha é a certa.
 
 ## 📁 Arquivos Críticos (não mexer sem contexto)
 - `UTILITÁRIOS/matching_engine.py` — coração do acerto. Leia «Como o MOTOR DE MATCHING funciona» + DEC-001/002/005/006 antes de tocar. Mudou? Rode `test_matching.py` antes de aceitar.
@@ -121,4 +125,4 @@ Compara a *base* do nome do arquivo (sem extensão, sem sufixo, normalizada) com
 - **Usuário-alvo:** dono/operador de loja de materiais de construção que mantém imagens de produtos e uma planilha-mestre (Google Sheets) com marca, código de referência, descrição, tipo, material, etc.
 - **Dor que resolve:** nomear e organizar centenas/milhares de imagens manualmente é inviável; os nomes dos arquivos divergem da planilha (abreviações, sufixos de variação, códigos encurtados).
 - **O que é sucesso:** identificar corretamente o máximo de arquivos (meta: ~100% numa pasta bem-feita), renomear pelo padrão `Marca - Código Referência - Descrição`, e permitir agrupar por coluna escolhida — com erro quase zero e total reversibilidade.
-- **O que o projeto deliberadamente NÃO é:** não é um gerenciador de pastas profundas/categóricas (o usuário prefere estrutura "flat" por GRUPO de produto + busca/filtro por nome); não cria hierarquia de marca (o nome já ordena por marca); não usa código interno do sistema (não está nos arquivos).
+- **O que o projeto deliberadamente NÃO é:** não é um gerenciador de pastas profundas/categóricas (o usuário prefere estrutura "flat" por GRUPO de produto + busca/filtro por nome); não cria hierarquia de marca (o nome já ordena por marca); não exige o código interno do sistema: usa o `Interno` como âncora quando o nome o traz (formato de 4 campos), e casa pelo código de referência quando não.

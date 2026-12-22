@@ -34,9 +34,6 @@ O harness já compõe `Marca + Interno + Código Referência + Descrição`. Lev
 ### 2026-12-22 — Avisar quando a coluna escolhida parece corrompida
 Se metade ou mais das linhas termina na mesma descrição, a fórmula foi arrastada errado. A detecção já existe em `sonda_prod_imagens.py` (`diagnosticar_coluna`); falta mostrar na GUI.
 
-### 2026-12-22 — Usar a posição do código no nome
-Nos nomes de 4 campos, o segundo campo é o `Interno` e o terceiro é o código. Casar pelo campo certo antes de caçar códigos na descrição resolveria FIX-009 e reduziria FIX-007/010. Não testado.
-
 ### 2026-05-31 — Scoring por TF-IDF + cosseno (evolução do fuzzy)
 Tokens como PISO, CX, RETIF, MT² aparecem em quase todas as linhas e não ajudam a distinguir; o modelo/medida (`32HDA60`, `70X70`) é que discrimina. TF-IDF dá peso baixo ao comum e alto ao raro; cosseno mede semelhança ignorando ordem. Mais robusto que qualquer scorer do RapidFuzz para catálogo. Registrado como evolução pós-v2 (o v2 usa score ponderado mais simples primeiro).
 
@@ -86,6 +83,7 @@ Padrões coletados: barra de ações contextual flutuante ao selecionar linhas (
 - **Golden set versionado + harness** — implementado em 0.4.0 (`golden_set.csv`, `test_matching.py`) / ROADMAP F2.
 - **Score ponderado substituindo token_set_ratio** — implementado em 0.4.0 / ver DEC-002, DEC-005.
 - **Loader único de planilha (GUI + harness)** — `carregar_planilha()`/`coluna_como_texto()` em `UTILITÁRIOS/spreadsheet_loader.py`, implementado em 0.4.2 (FIX-005) e consumido por `main.py` desde 0.4.3 (WO 0005) — a duplicação de leitura entre GUI e harness acabou.
+- **Usar a posição do código no nome** — implementado em 0.6.0 (DEC-012).
 - **Integrar `matching_engine.py` na GUI (motor v2 na interface)** — implementado em 0.4.3 (WO 0005): `main.py` importa o motor de `UTILITÁRIOS/`, sem `MotorMatching` embutido. Ver ROADMAP F2 e FIX-006 (consertou de quebra o `NameError` que a divisão da WO 0003 tinha deixado).
 
 ---

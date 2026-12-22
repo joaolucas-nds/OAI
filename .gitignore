@@ -12,3 +12,7 @@ Thumbs.db
 # entao ignorar e a unica limpeza barata.
 __pycache__/
 *.py[cod]
+
+# Preferencias e ultima pasta da GUI: main.py grava na raiz ao rodar.
+config.json
+
