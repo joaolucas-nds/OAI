@@ -26,7 +26,12 @@ from matching_engine import (  # noqa: E402  (depende do sys.path acima)
     limpar_valor_planilha,
     reescrever_sufixo,
 )
-from spreadsheet_loader import carregar_planilha, coluna_como_texto  # noqa: E402
+from spreadsheet_loader import (  # noqa: E402
+    carregar_planilha,
+    coluna_como_texto,
+    compor_texto_matching,
+    pode_compor,
+)
 
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
@@ -47,6 +52,10 @@ from PySide6.QtGui import QColor, QFont, QIcon, QPalette
 # ─────────────────────────────────────────────────────────────────────────────
 
 CONFIG_FILE = Path(__file__).parent / "config.json"
+
+# Opção da «Col. matching» em que o programa monta o texto a partir das colunas
+# cruas (DEC-013). No config.json ela é gravada como "", o valor padrão.
+COL_AUTOMATICA = "(automático: marca, códigos e descrição)"
 
 CONFIG_PADRAO = {
     "ultimo_csv": "",
@@ -1096,7 +1105,11 @@ class JanelaPrincipal(QMainWindow):
         sub_a.addWidget(lbl_match)
         self.cb_col_matching = QComboBox()
         self.cb_col_matching.setMinimumWidth(220)
-        self.cb_col_matching.setToolTip("Coluna da planilha comparada com nomes de arquivos (ex: 'Atual: ...')")
+        self.cb_col_matching.setToolTip(
+            "Texto da planilha comparado com o nome dos arquivos.\n"
+            "Automático: o programa monta 'Marca - Interno - Código Referência - Descrição'.\n"
+            "Escolha uma coluna só se a planilha não tiver essas."
+        )
         sub_a.addWidget(self.cb_col_matching)
 
         sub_a.addSpacerItem(QSpacerItem(16, 0))
@@ -1106,7 +1119,10 @@ class JanelaPrincipal(QMainWindow):
         sub_a.addWidget(lbl_nome)
         self.cb_col_novo_nome = QComboBox()
         self.cb_col_novo_nome.setMinimumWidth(220)
-        self.cb_col_novo_nome.setToolTip("Coluna usada como novo nome do arquivo (deixe vazio para usar a de matching)")
+        self.cb_col_novo_nome.setToolTip(
+            "Coluna usada como novo nome do arquivo.\n"
+            "Com '(nenhuma)', o novo nome é o próprio texto de matching."
+        )
         sub_a.addWidget(self.cb_col_novo_nome)
         sub_a.addStretch()
         grp_colunas_layout.addLayout(sub_a)
@@ -1230,6 +1246,12 @@ class JanelaPrincipal(QMainWindow):
             cb.addItems(colunas)
             cb.blockSignals(False)
 
+        # Automático entra em primeiro e por isso é o padrão. Planilha sem as colunas
+        # mínimas não o oferece: cai em "(nenhuma)" e o usuário escolhe à mão.
+        if pode_compor(self.df):
+            self.cb_col_matching.insertItem(0, COL_AUTOMATICA)
+            self.cb_col_matching.setCurrentIndex(0)
+
         # Tenta restaurar seleção salva
         def _set(cb, salvo):
             if salvo and salvo in self.df.columns:
@@ -1261,7 +1283,12 @@ class JanelaPrincipal(QMainWindow):
             return
 
         col_matching = self.cb_col_matching.currentText()
-        if col_matching == "(nenhuma)" or col_matching not in self.df.columns:
+        if col_matching == COL_AUTOMATICA:
+            col_matching = ""
+            textos = compor_texto_matching(self.df)
+        elif col_matching in self.df.columns:
+            textos = coluna_como_texto(self.df, col_matching)
+        else:
             QMessageBox.warning(self, "Atenção", "Selecione a coluna de matching.")
             return
 
@@ -1282,9 +1309,9 @@ class JanelaPrincipal(QMainWindow):
         threshold = self.slider_threshold.value()
         sufixos = self.cfg.get("sufixos", CONFIG_PADRAO["sufixos"])
 
-        # O v2 recebe a coluna ja como lista de strings — ele nao conhece pandas.
+        # O v2 recebe o texto ja como lista de strings — ele nao conhece pandas.
         self.motor = MotorMatching(
-            coluna_como_texto(self.df, col_matching),
+            textos,
             sufixos,
             PesosScore(),
         )

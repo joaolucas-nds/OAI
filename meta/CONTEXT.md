@@ -37,7 +37,7 @@ Ferramenta desktop (Windows) que organiza arquivos em massa usando uma planilha 
 ## Estrutura do Projeto
 ```
 OrganizadorArquivos/
-├── main.py                       # GUI (~1300 linhas) — importa o motor, não o contém
+├── main.py                       # GUI (~1400 linhas) — importa o motor, não o contém
 │   ├── ThreadVarredura            # varredura+matching em background (QThread)
 │   ├── ThreadAcao                 # renomear/copiar/mover em background (QThread)
 │   ├── AbaCorrespondencias        # tabela de resultados editável + ações
@@ -47,7 +47,7 @@ OrganizadorArquivos/
 │   └── JanelaPrincipal            # orquestra tudo + barra superior
 ├── UTILITÁRIOS/
 │   ├── matching_engine.py        # MOTOR v2: MotorMatching, Resultado, PesosScore — puro Python, sem PySide6/pandas
-│   ├── spreadsheet_loader.py     # carregar_planilha(), coluna_como_texto() — loader único (GUI + harness)
+│   ├── spreadsheet_loader.py     # carregar_planilha(), compor_texto_matching() — loader e texto de matching únicos (GUI + harness)
 │   └── test_matching.py          # harness do golden set (ver test/)
 ├── test/
 │   ├── referencias/              # catálogos congelados: pisos, portas, iluminacao — ver DEC-010
@@ -71,6 +71,8 @@ OrganizadorArquivos/
 O matching é **hierárquico**, em duas prioridades:
 
 **Prioridade 1 — Código de referência (âncora segura).**
+O texto da planilha é montado por `compor_texto_matching()` (`Marca - Interno - Código Referência - Descrição`), na GUI e no harness; na GUI dá para trocar por uma coluna (DEC-013).
+
 Match por código vale confiança 100. São duas passadas (DEC-012):
 1. **Campo próprio.** Em `MARCA - INTERNO - CÓDIGO - DESCRIÇÃO` (ou sem o Interno), os campos logo após a marca que têm forma de código são os códigos **declarados**. Casam por igualdade, com a pontuação normalizada (`591/1` = `591_1`) e aceitando zero à esquerda comido. Vence a linha com mais campos iguais, depois a de mesma marca. Código com menos de 4 caracteres exige a mesma marca.
 2. **Texto livre.** Só procura no nome inteiro se o arquivo não declara código, ou se a planilha não tem campos. A regex `\b([A-Za-z]{0,4}\d[\dA-Za-z]{3,})\b` roda depois de `REGEX_NAO_CODIGO` retirar medidas, unidades e especificações. Casa por igualdade ou por **truncamento**: um código é o começo do outro, nos dois sentidos.

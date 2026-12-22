@@ -31,7 +31,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from matching_engine import MotorMatching, PesosScore, extrair_codigos, separar_sufixos  # noqa: E402
-from spreadsheet_loader import carregar_planilha  # noqa: E402
+from spreadsheet_loader import carregar_planilha, compor_texto_matching  # noqa: E402
 
 EXTENSOES = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".tif", ".tiff"}
 THRESHOLD = 70.0
@@ -79,12 +79,6 @@ def diagnosticar_coluna(df: pd.DataFrame, coluna: str) -> tuple[str, str]:
     if frac >= 0.10:
         return "SUSPEITA", f"{n}/{len(df)} linhas repetem {topo[:40]!r}"
     return "OK", f"{len(c)} descrições distintas em {len(df)} linhas"
-
-
-def compor(df: pd.DataFrame) -> list[str]:
-    """Texto de matching montado PELO PROGRAMA, a partir das colunas cruas."""
-    cols = [c for c in ("Marca", "Interno", "Código Referência", "Descrição") if c in df.columns]
-    return df.apply(lambda r: " - ".join(r[c].strip() for c in cols if r[c].strip()), axis=1).tolist()
 
 
 # ── Inventário dos nomes de arquivo ──────────────────────────────────────────
@@ -202,7 +196,7 @@ def main() -> int:
         for nome_csv, df in dados.items():
             ids = df["Interno"].astype(str).str.strip().tolist() if "Interno" in df.columns else [""] * len(df)
             r_ni = medir(arquivos, df["Nome Imagem"].tolist(), ids) if "Nome Imagem" in df.columns else None
-            r_co = medir(arquivos, compor(df), ids)
+            r_co = medir(arquivos, compor_texto_matching(df), ids)
             n_ni = len(r_ni["casados"]) if r_ni else -1
             n_co = len(r_co["casados"])
             linhas.append((max(n_ni, n_co), nome_csv, n_ni, n_co, r_co))

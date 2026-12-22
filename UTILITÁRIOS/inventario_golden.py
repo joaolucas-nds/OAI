@@ -32,7 +32,7 @@ from matching_engine import (  # noqa: E402
     extrair_codigos,
     separar_sufixos,
 )
-from spreadsheet_loader import carregar_planilha  # noqa: E402
+from spreadsheet_loader import carregar_planilha, compor_texto_matching  # noqa: E402
 
 EXTENSOES = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".tif", ".tiff"}
 THRESHOLD = 70.0
@@ -57,12 +57,6 @@ PADRAO_MEDIDA_COLADA = re.compile(
 )
 
 
-def compor(df: pd.DataFrame) -> list[str]:
-    """Texto de matching montado a partir das colunas cruas, não da gerada."""
-    cols = [c for c in ("Marca", "Interno", "Código Referência", "Descrição") if c in df.columns]
-    return df.apply(lambda r: " - ".join(r[c].strip() for c in cols if r[c].strip()), axis=1).tolist()
-
-
 def melhor_planilha(arquivos: list[Path], planilhas: dict) -> tuple[str, pd.DataFrame]:
     """
     Escolhe a planilha da pasta pelo número de matches.
@@ -73,7 +67,7 @@ def melhor_planilha(arquivos: list[Path], planilhas: dict) -> tuple[str, pd.Data
     """
     placar = []
     for nome, df in planilhas.items():
-        motor = MotorMatching(compor(df), SUFIXOS, PesosScore())
+        motor = MotorMatching(compor_texto_matching(df), SUFIXOS, PesosScore())
         n = sum(1 for a in arquivos if motor.buscar(a.name, THRESHOLD).indice is not None)
         placar.append((n, nome, df))
     placar.sort(reverse=True, key=lambda x: x[0])
@@ -131,7 +125,7 @@ def main() -> int:
             continue
 
         rotulo, df = melhor_planilha(arquivos, planilhas)
-        nomes = compor(df)
+        nomes = compor_texto_matching(df)
         ids = df["Interno"].astype(str).str.strip().tolist()
         motor = MotorMatching(nomes, SUFIXOS, PesosScore())
 

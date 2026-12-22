@@ -18,6 +18,13 @@ import pandas as pd
 # Separadores candidatos, na ordem em que são contados na primeira linha.
 SEPARADORES = (";", ",")
 
+# Colunas do texto de matching, na ordem em que o motor lê os campos (DEC-012):
+# a marca vem primeiro e a descrição por último.
+COLS_MATCHING = ("Marca", "Interno", "Código Referência", "Descrição")
+# Sem estas três o motor não acha o código no lugar. O Interno só ajuda: os nomes
+# de arquivo de 3 campos não o trazem.
+COLS_OBRIGATORIAS = ("Marca", "Código Referência", "Descrição")
+
 
 def detectar_encoding(caminho: str | Path) -> str:
     """
@@ -108,3 +115,21 @@ def coluna_como_texto(df: pd.DataFrame, coluna: str) -> list[str]:
     origem de dados) pode chegar com NaN.
     """
     return df[coluna].fillna("").astype(str).tolist()
+
+
+def pode_compor(df: pd.DataFrame) -> bool:
+    """True se a planilha tem as colunas mínimas para montar o texto de matching."""
+    return all(c in df.columns for c in COLS_OBRIGATORIAS)
+
+
+def compor_texto_matching(df: pd.DataFrame) -> list[str]:
+    """
+    Monta 'MARCA - INTERNO - CÓDIGO - DESCRIÇÃO' a partir das colunas cruas, uma por linha.
+
+    Ponto ÚNICO, usado pela GUI, pelo harness e pelos scripts de medição: o teste só
+    vale para a tela se os dois montarem o mesmo texto (DEC-013). Substitui a coluna
+    `Nome Imagem`, que uma fórmula arrastada corrompe sem avisar. Célula vazia é
+    pulada, para não criar campo vazio no meio.
+    """
+    colunas = [coluna_como_texto(df, c) for c in COLS_MATCHING if c in df.columns]
+    return [" - ".join(v.strip() for v in linha if v.strip()) for linha in zip(*colunas)]

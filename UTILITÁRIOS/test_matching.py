@@ -13,8 +13,8 @@ TRÊS DECISÕES QUE ESTE ARQUIVO CARREGA
      coluna `referencia`. Um catálogo só é monocultura: o golden set dava
      24/24 medindo Pisos, onde estes defeitos não aparecem, enquanto Portas e
      Janelas errava 16,4% (DEC-010).
-  2. Coluna de matching COMPOSTA pelo programa (Marca + Interno + Código
-     Referência + Descrição), não a coluna `Nome Imagem` da planilha. Metade
+  2. Texto de matching COMPOSTO pelo programa (Marca + Interno + Código
+     Referência + Descrição), pela mesma função que a GUI usa (DEC-013), não a coluna `Nome Imagem` da planilha. Metade
      dos catálogos tem essa coluna corrompida por fórmula arrastada, e o
      formato .xls não a tem de jeito nenhum.
   3. Portão por `status`. `ativo` = tem de passar. `pendente` = defeito
@@ -36,14 +36,13 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from matching_engine import MotorMatching, PesosScore  # noqa: E402
-from spreadsheet_loader import carregar_planilha  # noqa: E402
+from spreadsheet_loader import COLS_MATCHING, carregar_planilha, compor_texto_matching  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parent.parent
 GOLDEN_PADRAO = RAIZ / "test" / "golden_set.csv"
 DIR_REFERENCIAS = RAIZ / "test" / "referencias"
 
 COL_IDENTIDADE = "Interno"
-COLS_COMPOSTAS = ("Marca", "Interno", "Código Referência", "Descrição")
 SEM_MATCH = "SEM_MATCH"
 
 SUFIXOS_PADRAO = [
@@ -65,19 +64,16 @@ def morrer(mensagem: str) -> None:
 
 def compor(df: pd.DataFrame, caminho: Path) -> list[str]:
     """
-    Monta o texto de matching a partir das colunas cruas.
+    Exige as quatro colunas e devolve o texto de matching que a GUI também usa.
 
     Não há fallback por adivinhação: coluna faltando aborta e diz quais existem.
     Um harness que escolhe sozinho a coluna troca em silêncio o que está medindo.
     """
-    faltando = [c for c in COLS_COMPOSTAS if c not in df.columns]
+    faltando = [c for c in COLS_MATCHING if c not in df.columns]
     if faltando:
         morrer(f"{caminho} não tem a(s) coluna(s) {faltando}.\n"
                f"Colunas encontradas: {list(df.columns)}")
-    return df.apply(
-        lambda r: " - ".join(r[c].strip() for c in COLS_COMPOSTAS if r[c].strip()),
-        axis=1,
-    ).tolist()
+    return compor_texto_matching(df)
 
 
 def carregar_referencia(nome: str, cache: dict) -> tuple:
@@ -144,7 +140,7 @@ def main() -> int:
           f"{len(pendentes_passando)} ja passando")
     for nome, (_, _, _, n) in sorted(cache.items()):
         print(f"  referencia: {nome:<20} {n:>4} linhas")
-    print(f"  coluna de matching: composta de {' + '.join(COLS_COMPOSTAS)}")
+    print(f"  coluna de matching: composta de {' + '.join(COLS_MATCHING)}")
     print("=" * 76)
 
     if falhas_ativos:

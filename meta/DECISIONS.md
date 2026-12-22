@@ -363,3 +363,25 @@ FIX-007 a FIX-010 pareciam quatro defeitos de regex. A leitura dos 1.179 nomes m
 Custos aceitos: (a) com a coluna `Descrição` na GUI há mais arquivos sem match (53 → 82 de 140 em Portas), em troca de menos linhas erradas (24 → 1); (b) catálogo sem `Interno` e linha sem código (16737) deixa de casar pelo `R7003` da descrição; (c) código repetido no catálogo ainda fica com a primeira linha, sem aviso.
 
 **Lição:** o golden set passou inteiro na primeira versão da correção, e ela ainda tinha três erros. Só a leitura dos resultados que **não** mudaram os mostrou. E teste que passa não prova que protege: seis trechos do motor podiam ser removidos sem nada falhar. Cinco ganharam caso próprio, e um era código morto e saiu.
+
+---
+
+## DEC-013 — A GUI monta o texto de matching, pela função que o teste usa
+**Data:** 2026-12-22 · **Status:** aceita (pedido do dono: «faça a GUI montar o texto de matching sozinha»)
+
+### Contexto
+A GUI casava contra uma coluna escolhida à mão. `Nome Imagem` está corrompida em 3 das 6 planilhas CSV, e o golden set media um texto composto que a tela não rodava (DEC-010).
+
+### Decisão
+1. `compor_texto_matching()` em `spreadsheet_loader.py` é o ponto único, usado pela GUI, pelo harness, pela sonda e pelo inventário.
+2. Na GUI, «(automático)» é a primeira opção e o padrão. A escolha manual continua e fica salva; no `config.json`, automático é `""`.
+3. Marca, Código Referência e Descrição são obrigatórias; o Interno é opcional. Sem elas, a opção não aparece.
+
+### Alternativas consideradas
+- **Tirar a escolha manual** — planilha de outro formato ficaria sem saída.
+- **Cair sozinha em outra coluna quando falta uma** — trocaria em silêncio o que está sendo comparado, o erro da DEC-008.
+
+### Consequências
+*[medido por instrumento, 1.171 imagens]* 0 erros nos arquivos com verdade no nome, igual à melhor coluna manual em cada pasta. Contra a planilha de Elétricos, acha 7 imagens que a `Nome Imagem` corrompida perde (30 contra 23).
+
+Custo: com «Col. novo nome» vazia, o arquivo recebe o texto montado, com a descrição crua da planilha. Em Pisos, `Nome Imagem` é a versão curada e continua melhor **como novo nome**.

@@ -8,6 +8,16 @@ _(nada)_
 
 ---
 
+## [0.7.0] — 2026-12-22
+### Adicionado
+- **«Col. matching» automática na GUI**, e padrão: o programa monta `Marca - Interno - Código Referência - Descrição` a partir das colunas cruas — ver DEC-013. Só aparece se a planilha tem Marca, Código Referência e Descrição.
+
+### Modificado
+- Com «Col. novo nome» em `(nenhuma)`, o novo nome passa a ser esse texto montado.
+- GUI, golden set, sonda e inventário usam uma função só, `compor_texto_matching()`. Eram três cópias.
+
+---
+
 ## [0.6.0] — 2026-12-22
 ### Corrigido
 - **Match errado com nota 100 em Portas e Janelas** (23 de 140 → 0) — FIX-007, FIX-008, FIX-009, FIX-010, ver DEC-012. Medida, especificação e pedaço de outro código deixam de ancorar; código curto ou com ponto passa a ser lido.
