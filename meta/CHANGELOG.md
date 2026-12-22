@@ -8,6 +8,18 @@ _(nada)_
 
 ---
 
+## [0.10.0] — 2026-12-22
+### Adicionado
+- **A tabela acompanha os arquivos** depois de cada ação e do desfazer, sem escanear de novo — ver DEC-016. O caminho completo aparece ao parar o mouse em «Nome original».
+
+### Modificado
+- Uma segunda ação só começa quando a primeira termina.
+
+### Corrigido
+- Mover por categoria duas vezes, sem pasta base, criava `Porta/Porta`.
+
+---
+
 ## [0.9.1] — 2026-12-22
 ### Corrigido
 - **Ações sobre arquivos e desfazer** — FIX-012. Quem já tem o nome certo não vira mais `_01`; o desfazer de renomear + copiar devolve o arquivo certo; a mensagem do desfazer conta só o que voltou; falha na cópia não deixa a ação pela metade; barra no nome editado à mão não muda o arquivo de pasta.

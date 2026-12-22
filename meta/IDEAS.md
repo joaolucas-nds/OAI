@@ -8,7 +8,7 @@
 
 ## 💡 Ideias Ativas — Usuário
 ### 2026-05 — Duplicação controlada em múltiplos destinos
-Renomear por uma coluna, copiar para pasta por material, e depois mover para outra pasta por marca — liberdade de encadear ações sobre o mesmo arquivo. Aceito como caso de uso legítimo (log registra todos os destinos). Parcialmente atendido pelas 5 ações; falta um modo "encadear ações" numa só passada.
+Renomear por uma coluna, copiar para pasta por material, e depois mover para outra pasta por marca — liberdade de encadear ações sobre o mesmo arquivo. Aceito como caso de uso legítimo (log registra todos os destinos). Parcialmente atendido pelas 5 ações; falta um modo "encadear ações" numa só passada. Desde a 0.10.0 dá para encadear à mão, uma ação depois da outra, sem escanear de novo (DEC-016).
 
 ### 2026-05 — Organização "flat" por GRUPO + busca por filtro
 Em vez de pastas profundas (marca→tipo→…), jogar tudo numa pasta por GRANDE GRUPO (PISOS, LOUÇAS) e achar por filtro de nome. O nome `Marca - Código - Descrição` já ordena por marca. Influencia o design: pasta-destino é opcional e rasa, não hierárquica.

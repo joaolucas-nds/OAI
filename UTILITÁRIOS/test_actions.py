@@ -223,24 +223,122 @@ def testar_desfazer() -> None:
     conferir("o primeiro lote fica", c.foto(), {"A1.webp": "A", "b.webp": "B"})
 
 
+def abrir_janela(app, c: Cenario, cfg: str):
+    """Janela com a planilha de portas e a pasta do cenário já escaneada."""
+    app_main.CONFIG_FILE = Path(cfg) / "config.json"
+    app_main.DialogConfirmacao.exec = lambda _s: QDialog.Accepted
+    j = app_main.JanelaPrincipal()
+    j._carregar_planilha(str(RAIZ / "test" / "referencias" / "portas.csv"))
+    j.cfg["ultima_pasta"] = str(c.raiz)
+    j._escanear()
+    j.thread_varredura.wait()
+    app.processEvents()
+    return j
+
+
+def clicar(app, j, acao: str) -> None:
+    """Dispara a ação como o botão e espera o fim."""
+    j.aba_correspondencias._disparar_acao(acao)
+    j.thread_acao.wait()
+    app.processEvents()
+
+
+def testar_tabela_acompanha(app) -> None:
+    """Depois de agir ou desfazer, a tabela mostra o disco, sem escanear de novo."""
+    c = Cenario("A tabela acompanha as ações, sem escanear de novo", {
+        "DR MADEIRAS - 191 - x.webp": "191", "HB - 5149 - y (A).webp": "5149"})
+
+    def linhas() -> dict[str, str]:
+        """{nome mostrado: conteúdo do arquivo para o qual a linha aponta}."""
+        r = {}
+        for row in range(aba.tabela.rowCount()):
+            caminho = Path(aba._item_da_linha(row)["caminho_original"])
+            r[aba.tabela.item(row, app_main.IDX_NOME_ORIG).text()] = (
+                caminho.read_text(encoding="utf-8") if caminho.exists() else "não existe")
+        return r
+
+    def linha_de(conteudo: str) -> int:
+        return next(r for r in range(aba.tabela.rowCount())
+                    if Path(aba._item_da_linha(r)["caminho_original"]).read_text(
+                        encoding="utf-8") == conteudo)
+
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as cfg:
+        j = abrir_janela(app, c, cfg)
+        aba = j.aba_correspondencias
+        antes = linhas()
+        # Ordenada pela própria coluna que vai mudar: as linhas trocam de lugar.
+        aba.tabela.sortItems(app_main.IDX_NOME_ORIG, app_main.Qt.DescendingOrder)
+        aba.tabela.item(linha_de("5149"), app_main.IDX_NOVO_NOME).setText("A MAO.webp")
+        aba.tabela.item(linha_de("191"), app_main.IDX_CHECK).setCheckState(
+            app_main.Qt.Unchecked)
+
+        clicar(app, j, "renomear")
+        depois = {"DR MADEIRAS - 191 - x.webp": "191", "A MAO.webp": "5149"}
+        conferir("renomear: a linha mostra o nome novo", linhas(), depois)
+        conferir("o desmarcado continua desmarcado",
+                 aba._item_da_linha(linha_de("191"))["selecionado"], False)
+
+        aba.campo_pasta_destino.setText(str(c.raiz / "dest"))
+        clicar(app, j, "mover")
+        conferir("mover em seguida funciona", c.foto(),
+                 {"DR MADEIRAS - 191 - x.webp": "191", "dest/A MAO.webp": "5149"})
+        conferir("e a linha aponta para o lugar novo", linhas(), depois)
+        conferir("a dica mostra o caminho",
+                 aba.tabela.item(linha_de("5149"), app_main.IDX_NOME_ORIG).toolTip(),
+                 str(c.raiz / "dest" / "A MAO.webp"))
+
+        j.aba_log._desfazer()
+        conferir("desfazer: a linha volta junto", linhas(), depois)
+        clicar(app, j, "copiar")
+        conferir("copiar não muda a linha", linhas(), depois)
+
+        clicar(app, j, "renomear_copiar")
+        aba.tabela.item(linha_de("5149"), app_main.IDX_NOVO_NOME).setText("OUTRO.webp")
+        clicar(app, j, "renomear_copiar")
+        conferir("renomear + copiar: a linha segue o original, não a cópia",
+                 Path(aba._item_da_linha(linha_de("5149"))["caminho_original"]),
+                 c.raiz / "OUTRO.webp")
+        j.aba_log._desfazer()
+        conferir("e desfazer volta o nome na linha", linhas(), depois)
+        conferir("quem não foi tocado não mudou", antes["DR MADEIRAS - 191 - x.webp"],
+                 linhas()["DR MADEIRAS - 191 - x.webp"])
+
+        # Os nomes novos invertem a ordem da coluna ordenada: nenhuma linha pode ser pulada.
+        aba.tabela.item(linha_de("191"), app_main.IDX_CHECK).setCheckState(app_main.Qt.Checked)
+        aba.tabela.item(linha_de("191"), app_main.IDX_NOVO_NOME).setText("0.webp")
+        aba.tabela.item(linha_de("5149"), app_main.IDX_NOVO_NOME).setText("9.webp")
+        clicar(app, j, "renomear")
+        conferir("todas as linhas acompanham, mesmo trocando de lugar", linhas(),
+                 {"0.webp": "191", "9.webp": "5149"})
+
+        # Ação em andamento: a tabela ainda não sabe onde os arquivos vão parar.
+        foto, real = c.foto(), j.thread_acao
+        j.thread_acao = type("EmAndamento", (), {"isRunning": lambda _s: True})()
+        mensagens.clear()
+        aba._disparar_acao("renomear")
+        conferir("segunda ação espera a primeira", c.foto(), foto)
+        conferir("e avisa", "em andamento" in "".join(mensagens), True)
+        j.thread_acao = real
+
+
+def testar_categoria_repetida() -> None:
+    c = Cenario("Mover duas vezes por categoria, sem pasta base", {"a.webp": "A"})
+    c.agir("mover", [("a.webp", "x.webp", "Porta")])
+    conferir("cria a subpasta", c.foto(), {"Porta/a.webp": "A"})
+    st = c.agir("mover", [("Porta/a.webp", "x.webp", "Porta")])
+    conferir("não cria Porta/Porta", c.foto(), {"Porta/a.webp": "A"})
+    conferir("e o log diz que não mudou", st, ["sem mudança"])
+
+
 def testar_pela_janela(app) -> None:
     """Do botão ao disco: prova a ligação entre tabela, confirmação, ação e log."""
     c = Cenario("Pela janela: escanear, ordenar, renomear e desfazer", {
         "DR MADEIRAS - 191 - x.webp": "191", "HB - 5149 - y (A).webp": "5149"})
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as cfg:
-        app_main.CONFIG_FILE = Path(cfg) / "config.json"
-        j = app_main.JanelaPrincipal()
-        j._carregar_planilha(str(RAIZ / "test" / "referencias" / "portas.csv"))
-        j.cfg["ultima_pasta"] = str(c.raiz)
-        j._escanear()
-        j.thread_varredura.wait()
-        app.processEvents()
+        j = abrir_janela(app, c, cfg)
         aba = j.aba_correspondencias
         aba.tabela.sortItems(app_main.IDX_NOVO_NOME, app_main.Qt.DescendingOrder)
-        app_main.DialogConfirmacao.exec = lambda _s: QDialog.Accepted
-        aba._disparar_acao("renomear")
-        j.thread_acao.wait()
-        app.processEvents()
+        clicar(app, j, "renomear")
         conferir("renomeia certo", c.foto(), {
             "DR MADEIRAS - 01560 - 191 - PORTA MADEIRA LISA COMPENSADO 60.webp": "191",
             "HB - 18500 - 5149 - PORTA POSTIGO 85X215X60 ALUM DIR BRANCA (Ambiente).webp": "5149"})
@@ -251,9 +349,7 @@ def testar_pela_janela(app) -> None:
         j._escanear()
         j.thread_varredura.wait()
         app.processEvents()
-        aba._disparar_acao("renomear")
-        j.thread_acao.wait()
-        app.processEvents()
+        clicar(app, j, "renomear")
         conferir("renomear de novo não muda nada", c.foto(), depois)
         conferir("a mensagem conta os 2 sem mudança", "2 já estava" in mensagens[-1], True)
         j.aba_log._desfazer()
@@ -278,7 +374,9 @@ def main() -> int:
     testar_compostas()
     testar_falhas()
     testar_desfazer()
+    testar_categoria_repetida()
     testar_pela_janela(app)
+    testar_tabela_acompanha(app)
 
     print(f"\n{'OK — tudo passou.' if not falhas else f'{len(falhas)} FALHA(S): ' + '; '.join(falhas)}\n")
     return 1 if falhas else 0

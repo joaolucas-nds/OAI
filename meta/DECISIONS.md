@@ -455,3 +455,24 @@ Em Pisos, `Nome Imagem` é a coluna curada e está vazia de descrição em 14 da
 
 ### Consequências
 As 14 linhas saem com a descrição crua da planilha, diferente do estilo curado (`PISO ACET RETIF`). O sinal existe para o dono ajustar na hora, se quiser.
+
+---
+
+## DEC-016 — A tabela se atualiza no lugar depois de cada ação
+**Data:** 2026-12-22 · **Status:** aceita (pedido do dono: «Faça a tabela se atualizar depois de cada ação»)
+
+### Contexto
+A tabela guardava os caminhos do escaneamento. Uma segunda ação dava «Arquivo não encontrado».
+
+### Decisão
+Ao fim da ação e do desfazer, cada linha passa a apontar para onde o arquivo está, usando o par `reverter` do log (FIX-012). Mudam «Nome original» e o caminho. As outras colunas ficam, porque explicam o match que foi feito.
+
+### Alternativas consideradas
+- **Escanear de novo sozinho** — rejeitada: perde marcações e nomes editados à mão, e some com quem foi movido para fora da pasta raiz.
+- **Tirar da tabela o que já foi feito** — rejeitada: impede encadear renomear, copiar e mover.
+
+### Consequências
+- ✅ Dá para encadear ações sobre os mesmos arquivos.
+- ⚠️ Em «Copiar» e «Renomear + copiar», a linha segue o original, não a cópia.
+- ⚠️ As linhas continuam marcadas depois da ação. Repetir a mesma ação de renomear ou mover não muda nada; repetir uma cópia cria outra cópia.
+- ⚠️ O que muda fora do programa só aparece ao escanear de novo.

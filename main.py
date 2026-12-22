@@ -330,7 +330,12 @@ class ThreadAcao(QThread):
         if self.acao == "renomear":
             return origem.parent
         base = self.pasta_base_destino or origem.parent
-        return base / sanitizar_nome_arquivo(categoria) if categoria else base
+        if not categoria:
+            return base
+        subpasta = sanitizar_nome_arquivo(categoria)
+        if not self.pasta_base_destino and origem.parent.name == subpasta:
+            return origem.parent   # já está na categoria: não cria Porta/Porta
+        return base / subpasta
 
     def _executar(self, origem: Path, novo_nome: str, categoria: str) -> dict:
         """
@@ -703,7 +708,9 @@ class AbaCorrespondencias(QWidget):
                 c.setFlags(c.flags() & ~Qt.ItemIsEditable)
                 return c
 
-            self.tabela.setItem(row, IDX_NOME_ORIG, _cell(item["nome_original"]))
+            nome_item = _cell(item["nome_original"])
+            nome_item.setToolTip(item["caminho_original"])
+            self.tabela.setItem(row, IDX_NOME_ORIG, nome_item)
             self.tabela.setItem(row, IDX_BASE, _cell(item["base_detectada"]))
             self.tabela.setItem(row, IDX_SUFIXO, _cell(item["sufixo_detectado"]))
             self.tabela.setItem(row, IDX_MATCH, _cell(item["nome_planilha"]))
@@ -754,6 +761,31 @@ class AbaCorrespondencias(QWidget):
 
         # Conecta edição do novo nome de volta ao dict
         self.tabela.itemChanged.connect(self._on_item_changed)
+
+    def atualizar_caminhos(self, movidos: list[tuple[str, str]]):
+        """
+        Faz a tabela acompanhar os arquivos que mudaram de nome ou de lugar.
+
+        `movidos` são pares (onde estava, onde está), na ordem em que aconteceram. Atualiza
+        no lugar, sem escanear de novo: assim ficam as marcações, os nomes editados à mão
+        e os arquivos que saíram da pasta raiz.
+        """
+        por_caminho = {c["caminho_original"]: c for c in self.correspondencias}
+        for de, para in movidos:
+            corr = por_caminho.pop(de, None)
+            if corr is not None:
+                corr["caminho_original"] = para
+                corr["nome_original"] = Path(para).name
+                por_caminho[para] = corr
+
+        # Sem ordenação durante o laço: mudar a célula pode mover a linha.
+        self.tabela.setSortingEnabled(False)
+        for row in range(self.tabela.rowCount()):
+            corr = self._item_da_linha(row)
+            nome_item = self.tabela.item(row, IDX_NOME_ORIG)
+            nome_item.setText(corr["nome_original"])
+            nome_item.setToolTip(corr["caminho_original"])
+        self.tabela.setSortingEnabled(True)
 
     def _on_item_changed(self, item: QTableWidgetItem):
         col = item.column()
@@ -842,6 +874,8 @@ class AbaSemMatch(QWidget):
 # ─────────────────────────────────────────────────────────────────────────────
 
 class AbaLog(QWidget):
+    desfeito = Signal(list)   # pares (onde estava, onde está) do que voltou
+
     def __init__(self):
         super().__init__()
         self.entradas: list[dict] = []
@@ -907,6 +941,12 @@ class AbaLog(QWidget):
     def marcar_inicio_lote(self):
         self._ultimo_lote_inicio = len(self.entradas)
 
+    def movidos_do_lote(self) -> list[tuple[str, str]]:
+        """Pares (onde estava, onde está) do último lote. Cópia não muda o original."""
+        return [(str(e["reverter"][1]), str(e["reverter"][0]))
+                for e in self.entradas[self._ultimo_lote_inicio:]
+                if e.get("reverter") and e["status"] == "sucesso"]
+
     def _desfazer(self):
         """Devolve nome e lugar aos arquivos do último lote, e conta o que de fato voltou."""
         inicio = self._ultimo_lote_inicio
@@ -928,7 +968,7 @@ class AbaLog(QWidget):
         if resp != QMessageBox.Yes:
             return
 
-        revertidos, erros = 0, []
+        voltaram, erros = [], []
         for i, entrada in reversed(lote):
             atual, original = entrada["reverter"]
             try:
@@ -940,11 +980,12 @@ class AbaLog(QWidget):
             except Exception as e:
                 erros.append(f"{original.name}: {e}")
                 continue
-            revertidos += 1
+            voltaram.append((str(atual), str(original)))
             entrada["status"] = "desfeito"
             self.tabela.item(i, 5).setText("desfeito")   # tabela não ordenável: linha = índice
 
-        resumo = f"{revertidos} arquivo(s) revertido(s)."
+        self.desfeito.emit(voltaram)
+        resumo = f"{len(voltaram)} arquivo(s) revertido(s)."
         if erros:
             resto = f"\n… e mais {len(erros) - 10}" if len(erros) > 10 else ""
             QMessageBox.warning(
@@ -1248,6 +1289,7 @@ class JanelaPrincipal(QMainWindow):
         self.abas.addTab(self.aba_configuracoes, "Configurações")
 
         self.aba_log = AbaLog()
+        self.aba_log.desfeito.connect(self.aba_correspondencias.atualizar_caminhos)
         self.abas.addTab(self.aba_log, "Log")
 
         layout_principal.addWidget(self.abas)
@@ -1442,6 +1484,11 @@ class JanelaPrincipal(QMainWindow):
         QMessageBox.critical(self, "Erro na varredura", msg)
 
     def _executar_acao(self, acao: str, pasta_base_destino: str):
+        # A tabela só sabe onde os arquivos foram parar quando a ação termina.
+        if self.thread_acao is not None and self.thread_acao.isRunning():
+            QMessageBox.information(self, "Aguarde", "Há uma ação em andamento. Espere ela terminar.")
+            return
+
         selecionados = self.aba_correspondencias.obter_selecionados()
         if not selecionados:
             QMessageBox.information(self, "Nenhum item", "Nenhum item selecionado.")
@@ -1467,6 +1514,7 @@ class JanelaPrincipal(QMainWindow):
 
     def _on_acao_concluida(self, sucessos: int, erros: int, sem_mudanca: int):
         self.aba_correspondencias.progresso.setVisible(False)
+        self.aba_correspondencias.atualizar_caminhos(self.aba_log.movidos_do_lote())
         self.status.showMessage(
             f"Operação concluída: {sucessos} arquivo(s) com sucesso, {erros} erro(s), "
             f"{sem_mudanca} sem mudança."
