@@ -9,7 +9,7 @@ Leia `meta/CEREBRO.md` → o doc de contexto do projeto (ex.: `meta/CONTEXT.md`)
 
 ## Build / validação
 - Build: `pyinstaller --onefile --windowed main.py` — gera o `.exe` em `dist/`. **Só quando o dono pedir**; não faz parte da validação de rotina.
-- Testes/validação: `python UTILITÁRIOS/test_matching.py` — **sem argumentos**. Roda contra a referência congelada em `test/` e sai com código 0 (tudo passou), 1 (algum caso falhou) ou 2 (insumo inválido). Alvo: **24/24**. Rode antes de commitar qualquer mudança em `main.py`, `UTILITÁRIOS/matching_engine.py` ou `UTILITÁRIOS/spreadsheet_loader.py`. Se sair 2, o problema é o insumo e não o motor — leia a mensagem antes de mexer em código.
+- Testes/validação: `python UTILITÁRIOS/test_matching.py` — **sem argumentos**. Roda contra as referências congeladas em `test/referencias/` e sai com 0 (todos os ATIVOS passaram), 1 (algum ativo falhou = regressão) ou 2 (insumo inválido). Alvo: **100% dos ativos**; os `pendente` falham de propósito (defeitos conhecidos, DEC-010). Rode antes de commitar qualquer mudança em `main.py`, `UTILITÁRIOS/matching_engine.py` ou `UTILITÁRIOS/spreadsheet_loader.py`, e rode `python -m pyflakes main.py` se `main.py` mudou (FIX-006). Se sair 2, o problema é o insumo — leia a mensagem antes de mexer em código.
 - Mudança só de doc (meta/) NÃO precisa de build; a rede é o `git diff`.
 - Adicione seus comandos de build/teste ao `allow` de `.claude/settings.json`.
 

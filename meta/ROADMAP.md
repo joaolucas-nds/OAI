@@ -20,7 +20,9 @@
 - [x] Score com transparência: motor devolve componentes/código casado/ambiguidade. *(0.4.0, falta exibir na UI)*
 - [x] **Integrar o motor v2 na GUI** (trocar o `MotorMatching` embutido pela importação do módulo). *(0.4.3, WO 0005)*
 - [x] Exibir transparência na tabela (componentes, código casado, alerta de ambiguidade). *(0.4.4, WO 0006, DEC-009 — coluna "Por quê" + tooltip + alerta âmbar; detecção de ambiguidade fim-a-fim ainda sem instrumento)*
-- [ ] Expandir o golden set (pasta real completa de 164 pisos + louças).
+- [x] Golden set estratificado: 60 casos, três referências, portão por status. *(0.5.0, DEC-010)*
+- [ ] Corrigir FIX-007 a FIX-010 e zerar os pendentes (WO 0008).
+- [ ] Classificar as imagens ainda não vistas (838 de 1.179) e ampliar o golden set onde houver caso novo.
 - [ ] Dois thresholds separados: exibição × seleção.
 - [ ] Tornar `PesosScore` editável e persistível na aba Configurações.
 

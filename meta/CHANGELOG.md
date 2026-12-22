@@ -5,7 +5,21 @@
 
 ## [Não lançado]
 ### Planejado
-- Suíte de testes com golden set da pasta real de pisos.
+- Correção do motor para FIX-007 a FIX-010 (WO 0008).
+
+---
+
+## [0.5.0] — 2026-12-22
+### Adicionado
+- Três referências congeladas em `test/referencias/` (pisos, portas, iluminação) — ver DEC-010.
+- `UTILITÁRIOS/sonda_prod_imagens.py` e `UTILITÁRIOS/inventario_golden.py` versionados. Limites conhecidos: leem um nível de subpasta e só planilhas `.csv`.
+
+### Modificado
+- **Golden set de 24 para 60 casos** (45 ativos, 15 pendentes); formato novo `referencia,arquivo,id_esperado,status,estrato,observacao`. Os 24 antigos foram preservados.
+- **Harness** lê várias referências, compõe o texto de matching e aplica portão por `status`. **O primeiro argumento agora é o golden set, não a planilha**; o uso normal é sem argumentos.
+
+### Notas
+- `matching_engine.py` e `main.py` não mudaram. FIX-007 a FIX-010 estão medidos e registrados, não corrigidos: 16,4% de erro em Portas e Janelas segue valendo.
 
 ---
 

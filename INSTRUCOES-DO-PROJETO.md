@@ -13,7 +13,7 @@ Os arquivos chegam ao Projeto sem subpastas: `meta/CEREBRO.md` aparece como `CER
 ## Estrutura real do repositório
 Raiz: `CLAUDE.md` (guia do Claude Code), `.claude/settings.json`, `.claude/skills/{apply-wo,wrap}/SKILL.md`, `.gitignore`, `.flatdropignore`, `main.py`, `README.md`.
 `meta/`: `CEREBRO.md`, `CONTEXT.md`, `STATUS.md`, `DECISIONS.md`, `CHANGELOG.md`, `IDEAS.md`, `ROADMAP.md`, `GLOSSARY.md`, `HISTORY.md`, `SPEC.md`, `LOG-TEMPLATE.md`, `README.md`, `workorders/_TEMPLATE.md`.
-Código: `UTILITÁRIOS/matching_engine.py`, `UTILITÁRIOS/test_matching.py`, `test/golden_set.csv`.
+Código: `UTILITÁRIOS/matching_engine.py`, `UTILITÁRIOS/spreadsheet_loader.py`, `UTILITÁRIOS/test_matching.py`, `test/golden_set.csv`, `test/referencias/`.
 
 ## Como trabalhar comigo
 - **Analisa antes de aceitar.** Não segue cegamente o que eu proponho.
@@ -34,8 +34,8 @@ Código: `UTILITÁRIOS/matching_engine.py`, `UTILITÁRIOS/test_matching.py`, `te
 
 ## Regra dura do motor de matching
 Qualquer mudança em `UTILITÁRIOS/matching_engine.py` passa pelo golden set antes de ser aceita:
-`python UTILITÁRIOS/test_matching.py <planilha.csv> test/golden_set.csv 70`
-Alvo atual: **24/24 no golden set** e **80/80 no auto-match**. Nota alta tem de significar semelhança real — se um número subir sem explicação, desconfie do scorer, não comemore.
+`python UTILITÁRIOS/test_matching.py` (sem argumentos)
+Alvo: **100% dos casos ativos**, código de saída 0; os `pendente` falham de propósito (DEC-010). Nota alta tem de significar semelhança real — se um número subir sem explicação, desconfie do scorer, não comemore.
 
 ## Convenções
 - Nomes de arquivos, funções e variáveis em inglês; comentários em PT-BR. Identificadores de domínio podem ser PT-BR (colunas, rótulos de UI).

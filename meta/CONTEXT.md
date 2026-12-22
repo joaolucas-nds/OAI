@@ -25,7 +25,7 @@ Ferramenta desktop (Windows) que organiza arquivos em massa usando uma planilha 
 - **Log/export:** openpyxl
 - **Build do executável:** PyInstaller (`--onefile --windowed`)
 - **Persistência de config:** JSON local (`config.json` ao lado do .exe)
-- **Testes:** golden set + harness (`UTILITÁRIOS/test_matching.py`, sem argumentos, 24/24) — ver DEC-008
+- **Testes:** golden set + harness (`UTILITÁRIOS/test_matching.py`, sem argumentos; o alvo vivo está no STATUS) — ver DEC-008 e DEC-010
 
 ## Estrutura do Projeto
 ```
@@ -43,8 +43,8 @@ OrganizadorArquivos/
 │   ├── spreadsheet_loader.py     # carregar_planilha(), coluna_como_texto() — loader único (GUI + harness)
 │   └── test_matching.py          # harness do golden set (ver test/)
 ├── test/
-│   ├── planilha_referencia.csv   # referência congelada (119 linhas) — ver DEC-008
-│   └── golden_set.csv            # 24 casos, chave = Interno
+│   ├── referencias/              # catálogos congelados: pisos, portas, iluminacao — ver DEC-010
+│   └── golden_set.csv            # casos com referencia, id_esperado (Interno) e status
 ├── config.json                    # gerado na 1ª execução (não versionar dados sensíveis)
 └── dist/OrganizadorArquivos.exe  # saída do PyInstaller
 ```
@@ -102,6 +102,8 @@ Compara a *base* do nome do arquivo (sem extensão, sem sufixo, normalizada) com
 10. **Deduzir a estrutura do repositório a partir do mount** — O mount do Projeto é ACHATADO: não tem subpastas, então `meta/CEREBRO.md` chega como `CEREBRO.md` e `.claude/skills/wrap/SKILL.md` chega como `SKILL__wrap.md`. Deduzir layout daí produz conclusão errada sobre o repo real (já custou uma volta inteira: gerou-se uma "limpeza" de arquivos que já estavam nos lugares certos). → **Ler `_MANIFEST_OAI.md` primeiro**: ele mapeia cada nome plano ao caminho original, traz a raiz em disco e uma foto do Git (último commit, modificados, não rastreados). Nomes com ponto inicial chegam com `_` (`.gitignore` → `_gitignore`).
 11. **Carregar a planilha sem forçar texto** — coluna cujos valores são todos numéricos (código interno, código de referência) é inferida `int64` pelo pandas, e `00611` vira `611` **antes** de qualquer `str()` do código. Não dá erro, não avisa — o zero à esquerda só falta no nome final do arquivo ou no match por código (FIX-005). → `carregar_planilha()` em `UTILITÁRIOS/spreadsheet_loader.py` sempre lê com `dtype=str` + `keep_default_na=False`. É o loader único; não reintroduza uma segunda leitura solta em `main.py` ou no harness.
 12. **Tratar `UTILITÁRIOS/` como candidato a virar pacote Python** — o nome tem acento (não é identificador Python válido), então `import UTILITÁRIOS.matching_engine` não funciona. → `main.py` faz `sys.path.insert(0, str(Path(__file__).resolve().parent / "UTILITÁRIOS"))` e importa `matching_engine`/`spreadsheet_loader` direto, com `# noqa: E402` nos imports (dependem do `sys.path` da linha acima, não podem subir). Virar pacote de verdade (`core/` + `__init__.py`) é mudança de nome de pasta — decisão do dono, registrada no backlog, não faça sozinho.
+13. **Confiar em golden set de um catálogo só** — 24/24 em Pisos conviveu com 16,4% de erro em Portas e Janelas. → Cada catálogo escreve código e medida de um jeito; mudança no motor se mede em todos (DEC-010).
+14. **Medir pasta contra o catálogo errado** — a continência de código (FIX-008) fabrica matches com score 100 entre catálogos sem relação (arandela × extensor de cabo). → Contagem de matches não prova que a planilha é a certa.
 
 ## Contexto de Produto
 - **Usuário-alvo:** dono/operador de loja de materiais de construção que mantém imagens de produtos e uma planilha-mestre (Google Sheets) com marca, código de referência, descrição, tipo, material, etc.

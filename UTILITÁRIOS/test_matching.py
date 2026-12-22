@@ -2,21 +2,34 @@
 test_matching.py — Harness do golden set do motor de matching.
 
 Uso:
-    python UTILITÁRIOS/test_matching.py [planilha.csv] [golden_set.csv] [threshold]
+    python UTILITÁRIOS/test_matching.py [golden_set.csv] [threshold]
 
-Sem argumentos roda contra a REFERÊNCIA CONGELADA em `test/` — e esse é o modo
-normal. O harness não deve depender de alguém achar um export solto no disco:
-foi exatamente isso que custou um ciclo inteiro em 2026-09-04 (ver DEC-008).
+Sem argumentos roda o golden set padrão contra as referências congeladas em
+`test/referencias/`. Esse é o modo normal: o harness não depende de ninguém
+achar um export solto no disco (DEC-008).
 
-Chave de verdade: a coluna `Interno` (código interno da loja), não o índice da
-linha. Índice absoluto muda a cada reexport e não é propriedade do produto.
+TRÊS DECISÕES QUE ESTE ARQUIVO CARREGA
+  1. Múltiplas referências. Cada caso diz contra qual catálogo ele roda, na
+     coluna `referencia`. Um catálogo só é monocultura: o golden set dava
+     24/24 medindo Pisos, onde estes defeitos não aparecem, enquanto Portas e
+     Janelas errava 16,4% (DEC-010).
+  2. Coluna de matching COMPOSTA pelo programa (Marca + Interno + Código
+     Referência + Descrição), não a coluna `Nome Imagem` da planilha. Metade
+     dos catálogos tem essa coluna corrompida por fórmula arrastada, e o
+     formato .xls não a tem de jeito nenhum.
+  3. Portão por `status`. `ativo` = tem de passar. `pendente` = defeito
+     conhecido e documentado, contado e exibido, mas FORA do portão. Quando a
+     correção entrar, o caso vira `ativo` no mesmo commit. Assim um defeito
+     conhecido vive no teste, não só na prosa — e o portão continua honesto.
 
-Código de saída: 0 se todos os casos passam, 1 se algum falha, 2 se o insumo
-está errado (coluna ausente, arquivo faltando). Instrumento que não reprova
-ninguém não roda.
+Chave de verdade: a coluna `Interno`, nunca o índice da linha (DEC-008).
+
+Código de saída: 0 se todos os ATIVOS passam, 1 se algum ativo falha, 2 se o
+insumo está errado. Instrumento que não reprova ninguém não roda.
 """
 
 import sys
+from collections import Counter
 from pathlib import Path
 
 import pandas as pd
@@ -26,14 +39,11 @@ from matching_engine import MotorMatching, PesosScore  # noqa: E402
 from spreadsheet_loader import carregar_planilha  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parent.parent
-PLANILHA_PADRAO = RAIZ / "test" / "planilha_referencia.csv"
 GOLDEN_PADRAO = RAIZ / "test" / "golden_set.csv"
+DIR_REFERENCIAS = RAIZ / "test" / "referencias"
 
-# Colunas EXPLÍCITAS. Não há fallback por adivinhação: um harness que escolhe
-# sozinho a coluna e não diz qual escolheu troca em silêncio o que está medindo.
-COL_MATCHING = "Nome Imagem"
 COL_IDENTIDADE = "Interno"
-
+COLS_COMPOSTAS = ("Marca", "Interno", "Código Referência", "Descrição")
 SEM_MATCH = "SEM_MATCH"
 
 SUFIXOS_PADRAO = [
@@ -53,85 +63,120 @@ def morrer(mensagem: str) -> None:
     sys.exit(2)
 
 
-def exigir_colunas(df: pd.DataFrame, caminho: Path) -> None:
-    """Falha alto se a planilha não tem as colunas nomeadas."""
-    faltando = [c for c in (COL_MATCHING, COL_IDENTIDADE) if c not in df.columns]
+def compor(df: pd.DataFrame, caminho: Path) -> list[str]:
+    """
+    Monta o texto de matching a partir das colunas cruas.
+
+    Não há fallback por adivinhação: coluna faltando aborta e diz quais existem.
+    Um harness que escolhe sozinho a coluna troca em silêncio o que está medindo.
+    """
+    faltando = [c for c in COLS_COMPOSTAS if c not in df.columns]
     if faltando:
-        morrer(
-            f"{caminho} não tem a(s) coluna(s) {faltando}.\n"
-            f"Colunas encontradas: {list(df.columns)}\n"
-            f"O harness NÃO escolhe coluna sozinho — corrija o arquivo ou as "
-            f"constantes COL_MATCHING/COL_IDENTIDADE."
-        )
-    if df[COL_IDENTIDADE].astype(str).str.strip().eq("").any():
-        morrer(f"{caminho}: a coluna '{COL_IDENTIDADE}' tem valor vazio; "
-               f"ela é a chave de identidade e precisa estar completa.")
+        morrer(f"{caminho} não tem a(s) coluna(s) {faltando}.\n"
+               f"Colunas encontradas: {list(df.columns)}")
+    return df.apply(
+        lambda r: " - ".join(r[c].strip() for c in COLS_COMPOSTAS if r[c].strip()),
+        axis=1,
+    ).tolist()
+
+
+def carregar_referencia(nome: str, cache: dict) -> tuple:
+    """Carrega e prepara uma referência congelada, com cache por nome."""
+    if nome in cache:
+        return cache[nome]
+    caminho = DIR_REFERENCIAS / nome
+    if not caminho.exists():
+        morrer(f"referência não encontrada: {caminho}")
+    df = carregar_planilha(caminho)
+    if COL_IDENTIDADE not in df.columns:
+        morrer(f"{caminho} não tem a coluna '{COL_IDENTIDADE}', que é a chave de identidade.")
+    ids = df[COL_IDENTIDADE].astype(str).str.strip().tolist()
+    if any(v == "" for v in ids):
+        morrer(f"{caminho}: a coluna '{COL_IDENTIDADE}' tem valor vazio; ela é a chave.")
+    nomes = compor(df, caminho)
+    cache[nome] = (nomes, ids, MotorMatching(nomes, SUFIXOS_PADRAO, PesosScore()), len(df))
+    return cache[nome]
 
 
 def main() -> int:
-    planilha = Path(sys.argv[1]) if len(sys.argv) > 1 else PLANILHA_PADRAO
-    golden_csv = Path(sys.argv[2]) if len(sys.argv) > 2 else GOLDEN_PADRAO
-    threshold = float(sys.argv[3]) if len(sys.argv) > 3 else 70.0
+    golden_csv = Path(sys.argv[1]) if len(sys.argv) > 1 else GOLDEN_PADRAO
+    threshold = float(sys.argv[2]) if len(sys.argv) > 2 else 70.0
 
-    for caminho in (planilha, golden_csv):
-        if not caminho.exists():
-            morrer(f"arquivo não encontrado: {caminho}")
+    if not golden_csv.exists():
+        morrer(f"golden set não encontrado: {golden_csv}")
+    golden = pd.read_csv(golden_csv, encoding="utf-8", sep=",", dtype=str, keep_default_na=False)
+    obrigatorias = {"referencia", "arquivo", "id_esperado", "status"}
+    faltando = obrigatorias - set(golden.columns)
+    if faltando:
+        morrer(f"{golden_csv} não tem a(s) coluna(s) {sorted(faltando)}. "
+               f"Golden set em formato antigo? Ver DEC-010.")
 
-    df = carregar_planilha(planilha)
-    exigir_colunas(df, planilha)
+    cache: dict = {}
+    acertos_ativos = total_ativos = 0
+    falhas_ativos, pendentes_falhando, pendentes_passando = [], [], []
 
-    nomes = df[COL_MATCHING].fillna("").astype(str).tolist()
-    identidades = df[COL_IDENTIDADE].astype(str).str.strip().tolist()
-
-    golden = pd.read_csv(golden_csv, encoding="utf-8", sep=",", dtype=str,
-                         keep_default_na=False)
-    if "interno_esperado" not in golden.columns:
-        morrer(f"{golden_csv} não tem a coluna 'interno_esperado'. "
-               f"Golden set no formato antigo (indice_esperado)? Ver DEC-008.")
-
-    motor = MotorMatching(nomes, SUFIXOS_PADRAO, PesosScore())
-
-    acertos, erros = 0, []
     for _, linha in golden.iterrows():
+        nomes, ids, motor, n_linhas = carregar_referencia(str(linha["referencia"]).strip(), cache)
         arquivo = str(linha["arquivo"])
-        esperado = str(linha["interno_esperado"]).strip()
-        obs = str(linha.get("observacao", ""))
+        esperado = str(linha["id_esperado"]).strip()
+        status = str(linha["status"]).strip().lower()
 
         res = motor.buscar(arquivo, threshold)
-        obtido = identidades[res.indice] if res.indice is not None else SEM_MATCH
+        obtido = ids[res.indice] if res.indice is not None else SEM_MATCH
+        passou = obtido == esperado
+        caso = (arquivo, esperado, obtido, res, str(linha.get("estrato", "")),
+                str(linha.get("observacao", "")), nomes)
 
-        if obtido == esperado:
-            acertos += 1
+        if status == "pendente":
+            (pendentes_passando if passou else pendentes_falhando).append(caso)
         else:
-            erros.append((arquivo, esperado, obtido, res, obs))
+            total_ativos += 1
+            if passou:
+                acertos_ativos += 1
+            else:
+                falhas_ativos.append(caso)
 
-    total = len(golden)
-    pct = 100.0 * acertos / total if total else 0.0
+    pct = 100.0 * acertos_ativos / total_ativos if total_ativos else 0.0
     print()
-    print("=" * 74)
-    print(f"GOLDEN SET: {acertos}/{total} acertos ({pct:.1f}%)  ·  threshold={threshold}")
-    print(f"  planilha : {planilha}  ({len(df)} linhas)")
-    print(f"  colunas  : matching='{COL_MATCHING}'  identidade='{COL_IDENTIDADE}'")
-    print("=" * 74)
-    print()
+    print("=" * 76)
+    print(f"GOLDEN SET · ATIVOS {acertos_ativos}/{total_ativos} ({pct:.1f}%)   threshold={threshold}")
+    print(f"             PENDENTES {len(pendentes_falhando)} falhando (esperado), "
+          f"{len(pendentes_passando)} ja passando")
+    for nome, (_, _, _, n) in sorted(cache.items()):
+        print(f"  referencia: {nome:<20} {n:>4} linhas")
+    print(f"  coluna de matching: composta de {' + '.join(COLS_COMPOSTAS)}")
+    print("=" * 76)
 
-    if erros:
-        print("ERROS:\n")
-        for arquivo, esperado, obtido, res, obs in erros:
-            print(f"  x {arquivo[:68]}")
+    if falhas_ativos:
+        print("\nFALHAS EM CASOS ATIVOS — isto e regressao:\n")
+        for arquivo, esperado, obtido, res, estrato, obs, nomes in falhas_ativos:
+            print(f"  x [{estrato}] {arquivo[:64]}")
             print(f"      esperado : {esperado}")
-            print(f"      obtido   : {obtido}  (score={res.score} via {res.metodo})")
+            print(f"      obtido   : {obtido}  (score={res.score} via {res.metodo}"
+                  f"{', codigo ' + repr(res.codigo_casado) if res.codigo_casado else ''})")
             if res.indice is not None:
-                print(f"      linha    : {nomes[res.indice][:60]}")
-            if res.componentes:
-                print(f"      componentes: {res.componentes}")
+                print(f"      linha    : {nomes[res.indice][:62]}")
             print(f"      nota     : {obs}\n")
+
+    if pendentes_passando:
+        print("\nPENDENTES QUE JA PASSAM — a correcao chegou; promova a 'ativo':\n")
+        for arquivo, esperado, _, _, estrato, _, _ in pendentes_passando:
+            print(f"  + [{estrato}] {arquivo[:64]}  -> esperado {esperado}")
+        print()
+
+    if falhas_ativos:
         return 1
 
-    print("OK — todos os casos do golden set passaram.")
-    print("Isso NAO quer dizer que o motor esta certo: quer dizer que ele nao")
-    print("regrediu nos 24 casos medidos. O que o harness nunca olha esta em")
-    print("meta/STATUS.md (auto-match amplo, GUI, pastas reais).\n")
+    print("OK — todos os casos ATIVOS passaram.")
+    if pendentes_falhando:
+        print(f"\n{len(pendentes_falhando)} defeitos conhecidos seguem abertos "
+              f"(status 'pendente'), por estrato:")
+        for estrato, n in sorted(Counter(c[4] for c in pendentes_falhando).items()):
+            print(f"    {estrato:<26} {n:>3}")
+        print("  Eles NAO reprovam o portao de proposito — estao documentados em")
+        print("  meta/DECISIONS.md. Verde aqui significa 'nao regrediu', nao 'esta certo'.")
+    print("\nO que o harness nunca olha: se a linha casada e o produto certo aos")
+    print("olhos de quem vende, a GUI, e as pastas reais. Ver meta/STATUS.md.\n")
     return 0
 
 

@@ -7,7 +7,7 @@
 ---
 
 ## Versão Atual
-**[0.4.4]** — 2026-09-05 — Transparência do match na tabela. Coluna nova "Por quê" com resumo curto por método e tooltip com os componentes do score (na célula "Por quê" e na de "Score"); ambiguidade vira alerta visual (âmbar na célula de Score, prefixo `⚠ ambíguo ·`) sem desmarcar o checkbox; a aba "Sem correspondência" agrupa em `CÓDIGO NÃO CADASTRADO (n)` e `SEM CORRESPONDÊNCIA (n)` com contagem. O sinal `sem_match` passa a carregar `dict` (`caminho`/`motivo`/`score`) em vez de string decorada. Motor não tocado. `main.py` de 1298 para 1395 linhas. (WO 0006, DEC-009.) — versão anterior [0.4.3] (motor v2 na GUI) no CHANGELOG.
+**[0.5.0]** — 2026-12-22 — Golden set estratificado: 60 casos (45 ativos, 15 pendentes) contra três referências congeladas em `test/referencias/`, portão por `status` (DEC-010). **O motor não mudou**: esta versão instala o instrumento que enxerga os defeitos FIX-007 a FIX-010; a correção é a WO 0008. Versão anterior [0.4.4] (transparência na tabela) no CHANGELOG.
 
 ## ✅ Funcionando
 - **GUI usa o motor v2** — `main.py` importa `matching_engine.py` e `spreadsheet_loader.py` de `UTILITÁRIOS/`; nada de motor embutido restando (WO 0005, 2026-09-05).
@@ -15,27 +15,33 @@
 - **Score ponderado (DEC-002)**: token_sort + WRatio + cobertura de tokens + medida como campo discriminante. Nota alta agora = semelhança real.
 - **Medida como campo discriminante (DEC-005)**: bônus se coincide, **penalidade forte se diverge** (27 medidas distintas nos dados reais → discrimina de verdade).
 - **Guarda de código ausente (DEC-006)**: arquivo com código de referência claro que não existe na planilha → NÃO casa (evita `39184`→`39182`). Só atua quando a planilha tem códigos.
-- **Código não ancora em medidas**: `33X57`, `50MT²` excluídos da extração de código (corrige `61838`→`39182`).
+- **Código não ancora em medida simples**: `33X57` e `50MT²` ficam fora da extração de código (FIX-004). **Só esses formatos** — medida de três componentes e unidade colada ainda vazam (FIX-007, em ❌).
 - **Match por código bidirecional** (P1) — resolve `PR70671↔PR7067`, `R70181↔R7018`.
 - **Sufixos compostos** (`(A)v2`) detectados e reescritos preservando ordem.
-- **Golden set + harness** (`UTILITÁRIOS/test_matching.py`): **24/24 (100%)** contra a referência congelada `test/planilha_referencia.csv`. Roda **sem argumentos** e devolve código de erro (0/1/2) — ver DEC-008. Chave é o `Interno`, não o índice da linha.
+- **Golden set + harness** (`UTILITÁRIOS/test_matching.py`): **45/45 ativos** contra `test/referencias/{pisos,portas,iluminacao}.csv`, mais **15 pendentes que falham de propósito** (defeitos conhecidos). Roda **sem argumentos** e devolve 0/1/2. Chave é o `Interno` (DEC-008); texto de matching composto pelo harness (DEC-010). **Verde significa "não regrediu", não "está certo".**
 - (Herdado da GUI, agora 0.4.4) carregamento CSV/XLSX, 5 ações, log+desfazer, sufixos configuráveis, persistência.
 - **Transparência do match na tabela** — coluna "Por quê" (resumo por método + tooltip com os componentes do score, na célula e no Score), alerta âmbar de ambiguidade sem mexer no checkbox, e aba "Sem correspondência" agrupada por motivo com contagem (WO 0006, 2026-09-05). Ambiguidade fim-a-fim ainda sem verificação de instrumento — a referência congelada tem 0 casos ambíguos.
 
 ## 🔧 Em Progresso
-- _(nada em progresso — a transparência do match fechou na WO 0006, ver ✅ Funcionando e DEC-009)_
+- **Correção do motor (WO 0008)** — ainda não escrita. É a próxima frente de código; ver ❌ e o backlog.
 
 ## ❌ Quebrado / Com Problema
-- **Golden set pequeno (24 casos)**: cobre os casos críticos conhecidos, mas precisa crescer com a pasta real completa (164 pisos) e com outros grupos (louças) para medir generalização.
+- **16,4% de erro em Portas e Janelas** *[medido por instrumento, 2026-09-23, refeito em 2026-12-22]*: 23 de 140 arquivos de 4 campos recebem a linha errada, com score 100 e método `código`. São 15 produtos cadastrados que casam com outro produto e 8 não cadastrados que deveriam ficar sem match. Em Pisos: 0 de 112. Causas: FIX-007 (22 casos) e FIX-010 (1 caso), agravadas por FIX-008. **Não usar a ferramenta para renomear Portas e Janelas sem conferir linha a linha.**
+- **Código curto ou com ponto invisível (FIX-009)**: 37 dos 97 códigos do catálogo de Portas e Janelas não são extraídos.
+- **`Nome Imagem` corrompida em 3 das 6 planilhas CSV** (001 Elétricos, 010 Portas e Janelas, 012 Impermeabilizantes): todas as linhas terminam na mesma descrição. A GUI deixa escolher essa coluna sem avisar. O conserto da fórmula é do dono, na planilha.
+- **O harness mede uma configuração que a GUI ainda não tem**: ele compõe `Marca + Interno + Código Referência + Descrição`; a GUI usa UMA coluna escolhida. 45/45 não garante o comportamento da tela.
+- **Cobertura das imagens reais**: a pasta tem **1.179** imagens; o inventário classificou **341**. `sonda_prod_imagens.py` e `inventario_golden.py` só leem um nível de subpasta e só planilhas `.csv`.
 - **Pesos não calibrados formalmente**: os pesos atuais (`PesosScore`) passam no golden set, mas não foram otimizados; valores são razoáveis, não ótimos.
 
 ## 📋 Backlog (curto prazo — itens acionáveis)
-- [x] Exibir na tabela: componentes do score, código/token que casou, e alerta de ambiguidade — feito na WO 0006 (0.4.4): coluna "Por quê" + tooltip + alerta âmbar.
-- [ ] Expandir o golden set com a pasta real completa e com louças.
+- [ ] **WO 0008 — corrigir FIX-007 → 008 → 010 → 009**, em red-green: cada `pendente` resolvido vira `ativo` no mesmo commit.
+- [ ] Fazer sonda e inventário lerem subpastas em qualquer nível e planilhas `.xls`, e reclassificar as 838 imagens não vistas (509 só em `Pisos-antigo`, 228 em `Portas e Janelas-antigo`).
+- [ ] Usar `SCHNEIDER.xls` como quarta referência (8 imagens; a verdade dos casos ainda não foi curada).
+- [ ] Remover `test/planilha_referencia.csv`, órfã desde a 0.5.0 (nenhum código a lê).
 - [ ] Dois thresholds separados (exibição × seleção) na UI.
 - [ ] Tornar `PesosScore` editável/persistível na aba Configurações.
-- [x] Decidir tratamento do `código_ausente` na UI — feito na WO 0006 (DEC-009): **não** vira aba separada; vira seção com contagem (`CÓDIGO NÃO CADASTRADO (n)`) dentro da aba "Sem correspondência".
-- [ ] **Confirmar a convenção de nome dos arquivos de imagem.** A coluna `Nome Imagem` passou de 3 campos (`MARCA - CÓDIGO - DESCRIÇÃO`) para 4 (`MARCA - INTERNO - CÓDIGO - DESCRIÇÃO`), mas os 24 nomes do golden set ainda são do formato de 3. Não sabemos se os arquivos reais do dono acompanharam. Se acompanharam, o golden set precisa de casos no formato novo. *[pergunta aberta, não medida]*
+- [ ] **Fundir o KCM v1.173.0** (pacote em `../261222-kcm-update-dev-v1.173.0/`; o projeto está em v1.122.0). O pacote `261118` (v1.151.0) foi superado por ele. Inclui decidir e registrar a adoção do método C.
+- [ ] **Conferir com o dono o arquivo `EMBULED - EB80381 - ... APARECIDA`**: dois arquivos usam `EB80381`, mas no catálogo esse código é ESPERANCA e APARECIDA é `EB80383`. Provável erro no nome do arquivo *[deduzido]*.
 - [ ] **Rebaselinar o "auto-match 80/80".** Aquele número era contra um export de 80 linhas que não existe mais; a referência de hoje tem 119. Enquanto não for remedido, não citar 80/80 como estado atual.
 - [ ] Ampliar o golden set com um caso de código de zero à esquerda cuja coluna de matching seja **puramente numérica** — a referência congelada usa `Nome Imagem`, que é texto e não exercita o FIX-005.
 
@@ -45,6 +51,8 @@
 - `golden_set.csv` → fonte de verdade dos testes; toda mudança no motor passa por ele.
 
 ## 💬 Última conversa
+**Fecho (2026-12-22, chat com a pasta vinculada):** transferência de conversa. A WO 0007 **nunca foi aplicada** *[medido: HEAD em `d093946`, arquivo ausente de `meta/workorders/`]*. O conteúdo dela foi reconferido, corrigido e gravado direto pelo chat (ver DEC-010); o número 0007 fica queimado e **a próxima WO é a 0008**. Convenção de nome respondida: em `Pisos` e `Portas e Janelas`, 252 de 255 arquivos usam 4 campos (`MARCA - INTERNO - CÓDIGO - DESCRIÇÃO`); as pastas `-antigo` usam 3, e `Luminárias` tem quase só marca e descrição. A pasta do projeto agora é `C:\Users\alexk\Tools\OAI` *[medido]*. Handoff em `../261222-HANDOFF-BRIEF.md`.
+
 **Fecho (2026-09-05, sessão Code — 2ª do dia):** WO 0006 aplicada e fechada (`/apply-wo` + `/wrap`, mesma sessão) — commit `9e99f5f` (`547936f` → `9e99f5f`), push OK. As quatro edições em `main.py`, cada âncora com 1 ocorrência exata: coluna "Por quê" + helper `resumir_match` (edição 1), preenchimento da célula + tooltip duplo + alerta âmbar de ambiguidade (edição 2), `sem_match` estruturado como `dict` (edição 3), `AbaSemMatch.popular` agrupando por motivo com contagem (edição 4). Motor não tocado. `main.py` 1298 → **1395** linhas (exatamente o previsto pela WO). **Validado:** `git diff --stat` só `main.py`; `pyflakes` 0 `undefined name` (restam avisos pré-existentes de import não usado e da var morta `total_sem`); contagens `IDX_PORQUE=7`/`resumir_match`/`CÓDIGO NÃO CADASTRADO` = 1 cada, `código não cadastrado]` = 0; golden set **24/24 exit 0**; driver offscreen dirigindo `ThreadVarredura` + `popular_tabela` + `AbaSemMatch.popular` com os 4 arquivos de teste da WO (threshold 75 e 70, idêntico) — `columnCount()`=10, 2 linhas na tabela, "Por quê" nos formatos esperados, **o mesmo tooltip na célula "Por quê" e na de "Score"** (conferido `==`), aba com os dois blocos e contagem certa, sem `[código não cadastrado]` colado no caminho, lista vazia inalterada. Render forçado de ambiguidade → `⚠ ambíguo · código X1`. **Desvios:** (1) o `grep` amplo do checklist `setItem(row, [0-9])` acha 5 linhas pré-existentes em tabelas não relacionadas (`DialogConfirmacao`, `tabela_sufixos`) — a tabela de correspondências só usa constantes `IDX_*`, a preocupação real da WO está satisfeita; (2) a célula "Por quê" da linha por código mostra `código 32HDA60` (o `codigo_casado` que o motor devolve), não `código 00611` como a WO previu — render correto, previsão da WO sobre qual token o motor escolhe é que estava errada. **Ambiguidade fim-a-fim segue SEM VERIFICAÇÃO** — a referência congelada tem 0 casos ambíguos; só o render do prefixo/cor foi exercitado (injeção de flag). Registrado em DEC-009. Limpeza: `..\wo0006-imgs\` apagada, nenhum `config.json` na raiz, nenhum `.txt` dentro do repo.
 
 **Fecho (2026-09-05, sessão Code):** WO 0005 aplicada e fechada (`/apply-wo` + `/wrap`, mesma sessão) — commit `7199443`, push OK. Consertou de quebra o `NameError` que a Parte A da WO 0003 tinha deixado no `main.py` (chamava `carregar_planilha` sem importar) e completou a Parte B: GUI passa a importar `matching_engine.py`/`spreadsheet_loader.py` de `UTILITÁRIOS/`, removendo o `MotorMatching` embutido, a `REGEX_CODIGO` duplicada e os cinco utilitários atrasados (1458 → 1298 linhas). `ThreadVarredura` passa a receber `df`/`sufixos_cfg` por fora (o motor v2 não carrega pandas, DEC-002) e a consumir o `Resultado` do motor; sem-match por código ausente ganha a anotação `[código não cadastrado]`. Nove edições, todas as âncoras únicas, nenhum desvio. Validado: `pyflakes` 0 undefined-name, cinco contagens de sobra do motor antigo em 0, golden set 24/24, e teste manual dirigindo a `JanelaPrincipal` de verdade em modo offscreen — as 3 linhas do preview batem byte a byte com o esperado (incluindo o caso do sufixo composto `(A)v2` → `(Ambiente) _v2`, o risco mais traiçoeiro da WO) e o caso negativo caiu em sem-correspondência. **Correção de higiene:** a "Versão Atual" deste arquivo estava travada em `[0.4.0]` desde 2026-05-31, apesar do CHANGELOG já ter `[0.4.1]`/`[0.4.2]` registrados — corrigida para `[0.4.3]` nesta atualização. Transparência do match (`componentes`/`codigo_casado`/`ambiguo`) chega ao dict mas segue fora da UI, de propósito — é a WO 0006.

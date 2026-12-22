@@ -266,4 +266,53 @@ Quatro escolhas de UX, cada uma com alternativa real descartada:
 ### Consequências
 O motor **não foi tocado** (fora de escopo): se a transparência revelar um score errado, é achado para outra WO. Ambiguidade fim-a-fim segue **sem verificação** — a referência congelada produz 0 casos ambíguos, então só o *render* do caminho (b) foi exercitado (por injeção de flag), não a detecção. Ficam no backlog: dois thresholds (exibição × seleção), `PesosScore` editável, exportar a transparência no log/CSV.
 
+---
 
+## DEC-010 — Golden set estratificado, três referências e portão por status
+**Data:** 2026-12-22 (desenho de 2026-09-23) · **Status:** aceita (pedido do dono: "Escreva a WO 0007 com o golden set ampliado") · **Aplicada:** direto pelo chat, 0.5.0
+
+### Contexto
+O golden set dava 24/24 medindo só o catálogo de Pisos. Nos nomes de 4 campos o `Interno` está no próprio nome do arquivo, então o esperado pode ser derivado sem consultar o motor. *[medido por instrumento]* Pisos: 0 erros em 112. Portas e Janelas: **23 erros em 140 (16,4%)**, todos com score 100 e método `código`.
+
+### Decisão
+1. **Três referências congeladas** em `test/referencias/`: `pisos.csv` (119 linhas), `portas.csv` (99), `iluminacao.csv` (66, convertida de `Iluminação.xls`, com `Código` renomeado para `Interno`). Cada caso declara contra qual roda.
+2. **Texto de matching composto** no harness (`Marca + Interno + Código Referência + Descrição`), não a coluna `Nome Imagem`, que está corrompida em 3 das 6 planilhas CSV e não existe nos `.xls`.
+3. **Portão por `status`**: `ativo` tem de passar; `pendente` é defeito conhecido, contado e exibido fora do portão. A correção promove o caso a `ativo` no mesmo commit.
+
+### Alternativas consideradas
+- **Golden set vermelho com os defeitos dentro** — ninguém distinguiria regressão nova de defeito velho.
+- **Defeitos só neste documento** — não seriam medidos a cada execução.
+- **Pôr todas as imagens no teste** — a maioria mede o mesmo caminho (código, score 100).
+
+### Consequências
+60 casos: 45 ativos, 15 pendentes. Custos aceitos: `pendente` pode virar tapete (o harness lista os pendentes a cada execução e avisa quando um passa); e o harness mede uma composição que a **GUI ainda não oferece**.
+
+**Correções sobre a WO 0007 original, que nunca foi aplicada:** o caso `TD 3025` esperava `SEM_MATCH`, mas o produto existe (21236) e o teste teria reprovado a correção certa; entraram `TD 591/1` (16549) e `ULLIAN 28146`; `TD 3013` foi marcado como acerto pela razão errada; os números do FIX-009 foram refeitos. **Lição:** gabarito `SEM_MATCH` se prova procurando o produto no catálogo, não olhando o que o motor devolveu.
+
+---
+
+## FIX-007 — Medida de três componentes e unidade colada viram código
+**Data:** 2026-12-22 · **Status:** medido; correção na WO 0008 · 10 casos `pendente`
+
+`REGEX_MEDIDA` só cobre `NNxNN` com fronteira logo após os dígitos. Vazam como código: três componentes (`85X215X60`, `120X100X052`, `213X150X13CM`), unidade colada (`80X80CM`, `10X90CM`, `160MM`), medida cortada (`100X`, `213X`) e temperatura de cor (`3000K`). Responde por **22 das 23** falhas de Portas e Janelas. Exemplo: `HB - 18500 - PORTA POSTIGO 85X215X60 ... DIR` casa com a linha 18269, a porta ESQ, pelo "código" `85X215X60`. É a FIX-004 incompleta.
+
+---
+
+## FIX-008 — Continência de código sem âncora casa no meio da string
+**Data:** 2026-12-22 · **Status:** medido; correção na WO 0008
+
+`_match_codigo` aceita substring em qualquer posição. A FIX-001 queria truncamento (`PR70671` ↔ `PR7067`, prefixo). Exemplos: `3001` dentro de `15130010` (luminária TD 3001 casou com LUMINARIA SOFT LED, no catálogo certo); `4000` dentro de `489440007`, `0381` dentro de `EB80381` (contra o catálogo errado).
+
+---
+
+## FIX-009 — Código curto ou com ponto não é extraído
+**Data:** 2026-12-22 · **Status:** medido; correção na WO 0008 · sem caso no golden set ainda
+
+`REGEX_CODIGO` exige um dígito seguido de mais três alfanuméricos sem pontuação. Ficam invisíveis `191`, `10`, `A402.0`, `VB88`, `DPR032`, `UT14-16`. *[medido por instrumento]* Códigos invisíveis: Portas e Janelas **37 de 97**, Iluminação 9 de 63, Pisos 2 de 112. Dos 50 códigos com ponto de Portas, 25 são invisíveis; os outros (`2394.0`) entram truncados (`2394`). **Cuidado ao corrigir:** baixar o mínimo de caracteres faria `10` e `3` casarem com quase tudo; código curto só é confiável pela **posição** no nome.
+
+---
+
+## FIX-010 — Especificação técnica tratada como código
+**Data:** 2026-12-22 · **Status:** medido; correção na WO 0008 · 5 casos `pendente`
+
+`1XE27` (uma lâmpada, soquete E27) é extraído como código: `TD 3006`, `TD 3025` e `TD 591/1` casam com a linha do `TD 3013`. Na mesma família, `1FIXA` fez `ULLIAN - 28146` casar com 23351. O caso `TD 3001` está no mesmo estrato, mas a causa dele é a FIX-008.

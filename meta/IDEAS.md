@@ -28,6 +28,15 @@ Pisos têm imagem do produto + imagem de ambiente `(A)`, às vezes múltiplos am
 ---
 
 ## 🤖 Ideias Ativas — Assistente
+### 2026-12-22 — GUI compor o texto de matching a partir de várias colunas
+O harness já compõe `Marca + Interno + Código Referência + Descrição`. Levar isso à GUI elimina a dependência da coluna `Nome Imagem`, que pode estar corrompida, e faz a tela rodar o que o teste mede. Nos 24 casos antigos a composta deu o mesmo 24/24.
+
+### 2026-12-22 — Avisar quando a coluna escolhida parece corrompida
+Se metade ou mais das linhas termina na mesma descrição, a fórmula foi arrastada errado. A detecção já existe em `sonda_prod_imagens.py` (`diagnosticar_coluna`); falta mostrar na GUI.
+
+### 2026-12-22 — Usar a posição do código no nome
+Nos nomes de 4 campos, o segundo campo é o `Interno` e o terceiro é o código. Casar pelo campo certo antes de caçar códigos na descrição resolveria FIX-009 e reduziria FIX-007/010. Não testado.
+
 ### 2026-05-31 — Scoring por TF-IDF + cosseno (evolução do fuzzy)
 Tokens como PISO, CX, RETIF, MT² aparecem em quase todas as linhas e não ajudam a distinguir; o modelo/medida (`32HDA60`, `70X70`) é que discrimina. TF-IDF dá peso baixo ao comum e alto ao raro; cosseno mede semelhança ignorando ordem. Mais robusto que qualquer scorer do RapidFuzz para catálogo. Registrado como evolução pós-v2 (o v2 usa score ponderado mais simples primeiro).
 
