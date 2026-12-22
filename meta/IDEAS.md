@@ -98,6 +98,8 @@ _(vazio)_
 ## 📮 Feedback para o Kit
 > Desvios registrados do contrato KCM e sugestões para o kit evoluir.
 - **2026-09-03** — Migração v1.122.0 aplicada (ver DEC-007). Projeto vinha do layout flat pré-v1.90; migração limpa, sem conteúdo personalizado perdido.
+- **2026-12-22** — Fusão v1.122.0 → v1.173.0 (DEC-011). Para o kit: (1) o molde do DECISIONS ainda manda arquivar por ~700 linhas, enquanto o CEREBRO novo manda arquivar por evento; (2) as Instruções citam `SETUP.md` em duas linhas mesmo em projeto que não o usa; (3) o nome da pasta de arquivo é fixo no texto (`notas-arquivadas/`), e aqui ela se chama `zz notas-arquivadas/`.
+- **2026-12-22** — Desvio nas Instruções: saiu a versão do kit do cabeçalho, porque os seis carimbos já respondem.
 
 ## 🚫 Descartadas
 > Ideia avaliada e recusada. O motivo evita reabrir a discussão depois.

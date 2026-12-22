@@ -4,6 +4,8 @@ Thumbs.db
 *.swp
 .vscode/
 .idea/
+# o Claude Code cria e enche de caminhos desta maquina; e do usuario, nao do projeto
+.claude/settings.local.json
 
 # Bytecode do Python. Aparece assim que o harness roda e nao tem por que
 # ser versionado. Nao ha `rm -rf` disponivel ao executor (deny no settings),

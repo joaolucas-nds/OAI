@@ -196,7 +196,7 @@ Estrutura alinhada ao KCM v1.122.0. Os 4 carimbos de versão conferem em v1.122.
 ---
 
 ## FIX-005 — Zero à esquerda comido na carga da planilha (dois sintomas, uma causa)
-**Data:** 2026-09-04 · **Status:** causa raiz identificada e reproduzida; correção ainda NÃO aplicada
+**Data:** 2026-09-04 · **Status:** resolvida na 0.4.2 (`39d3fb6`); na GUI, efetiva desde a 0.4.3. O texto abaixo é da triagem, anterior à correção
 
 - **Sintoma** *[relatado pelo dono — nota `260814-1021.txt`, 2026-08-14]*: (a) quando o nome escolhido para renomear começa com `0`, o zero some do nome final; (b) um match cujo código tem `00` (dois zeros seguidos) foi ignorado.
 - **Causa raiz** *[medido por instrumento — reprodução determinística com pandas 3.0.2 em 2026-09-04]*: a planilha é carregada **sem `dtype=str`** (`main.py:1300` `read_csv`, `main.py:1305` `read_excel`, `test_matching.py:31` `read_csv`). Coluna cujos valores são todos numéricos é inferida como `int64`, e `00611` vira `611` **antes** de qualquer `str()` ou `.astype(str)` do código. Os dois sintomas são o mesmo defeito visto em duas colunas diferentes.
@@ -316,3 +316,25 @@ O golden set dava 24/24 medindo só o catálogo de Pisos. Nos nomes de 4 campos 
 **Data:** 2026-12-22 · **Status:** medido; correção na WO 0008 · 5 casos `pendente`
 
 `1XE27` (uma lâmpada, soquete E27) é extraído como código: `TD 3006`, `TD 3025` e `TD 591/1` casam com a linha do `TD 3013`. Na mesma família, `1FIXA` fez `ULLIAN - 28146` casar com 23351. O caso `TD 3001` está no mesmo estrato, mas a causa dele é a FIX-008.
+
+---
+
+## DEC-011 — Fusão do KCM v1.173.0 e adoção do método C
+**Data:** 2026-12-22 · **Status:** aceita — frase do dono: «Aprovo o inventário, o método C e a WO 0009. Pode fundir»
+
+### Contexto
+O projeto estava no KCM v1.122.0, escrito para um chat que lia uma cópia achatada e um Code que gravava tudo. Hoje o chat lê e grava na pasta. A 0.5.0 já saiu assim, sem regra registrada.
+
+### Decisão
+1. **Método C.** O chat grava código e documentos, STATUS e DECISIONS inclusive, por troca exata. O Code confere, valida e publica, e só quando a WO se paga; fora disso, o chat entrega o bloco de git.
+2. **CEREBRO e Instruções partem do pacote.** Transplantado para o CEREBRO: a seção «Ambiente», o nome `zz notas-arquivadas` e quatro técnicas do projeto. Para as Instruções: identidade e caminhos, a regra dura do motor, «verifica premissa nos dados», a marca de origem dos fatos, as convenções e o Windows.
+3. **Saiu das Instruções:** o mount achatado (canal de reserva: GUIA-DO-KIT e armadilha 10 do CONTEXT), a árvore de arquivos (CONTEXT) e a versão do kit (está nos carimbos). Do pacote, saíram as duas linhas de `SETUP.md`, que o projeto não tem.
+4. **Skills e molde de WO são os do pacote;** `sondar` é nova. `settings.json` e `.gitignore` somam os dois lados.
+5. **A WO da fusão é a 0009.** A 0008 segue reservada à correção do motor.
+
+### Alternativas consideradas
+- **Manter a forma «edições»** (o Code escreve nos `meta/`) — dá uma segunda conferência em toda mudança, mas cobra uma WO até para o que o chat já gravou.
+- **Adiar a fusão para depois da WO 0008** — corrigiria antes os 16,4% de erro, mas a correção nasceria sob o ritual antigo.
+
+### Consequências
+Mudança pequena perde a segunda leitura do Code. O freio é o alarme: um erro que chegue a um commit, ou duas WOs seguidas paradas por conteúdo, suspende o método (contagem no STATUS).

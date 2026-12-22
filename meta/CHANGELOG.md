@@ -7,6 +7,9 @@
 ### Planejado
 - Correção do motor para FIX-007 a FIX-010 (WO 0008).
 
+### Modificado
+- **KCM v1.122.0 → v1.173.0** e adoção do método C (DEC-011). Entram `meta/GUIA-DO-KIT.md` e a skill `/sondar`; `CEREBRO.md`, Instruções, skills e molde de WO passam à versão nova. Nenhum código mudou.
+
 ---
 
 ## [0.5.0] — 2026-12-22
