@@ -493,8 +493,32 @@ No match por código, o motor ficava com a primeira linha sem avisar. A ambiguid
 
 ### Alternativas consideradas
 - **Não casar no empate** — rejeitada: 12 dos 13 já recebem a linha certa.
-- **Escolher pela descrição** — adiada: muda a linha escolhida, não só o aviso. Está no backlog, com um caso `pendente` no golden set.
+- **Escolher pela descrição** — adiada na 0.11.0, feita na 0.12.0: ver DEC-018.
 
 ### Consequências
 - ✅ O golden set passa a reprovar aviso faltando e aviso sobrando.
 - ⚠️ O mesmo critério vale para código truncado que serve a duas linhas. Não há caso real nas pastas de hoje.
+
+---
+
+## DEC-018 — No empate de código, a descrição escolhe a linha
+**Data:** 2026-12-22 · **Status:** aceita (pedido do dono: «Quando o código empatar, escolha a linha pela descrição») · Muda a escolha da DEC-017; o aviso fica.
+
+### Contexto
+No empate, ficava a primeira linha. Um dos 13 arquivos reais (`PR12118 … UNIDADE`) recebia a linha da caixa.
+
+### Decisão
+1. Só concorre a linha que tem uma palavra que não está em todas as empatadas **e** está no nome do arquivo (`UNIDADE`, `SOLEIRA`). Letra solta não conta.
+2. Entre as que concorrem, vence o maior score ponderado (DEC-002).
+3. Se nenhuma concorre, fica a primeira.
+4. O arquivo continua ambíguo nos dois casos, como pedido na DEC-017. A dica diz qual dos dois aconteceu.
+
+### Medição *[medido por instrumento]*
+1.184 arquivos contra seis planilhas: os 13 empates são decididos pela descrição, todos certos. Um arquivo mudou de linha, o que estava errado. Nenhum aviso mudou.
+
+### Alternativas consideradas
+- **Só o maior score** — rejeitada: sem descrição no nome, `DELTA - 2504-A` viraria soleira (47,8 contra 41,5), só porque o texto dela é mais curto.
+- **Tirar o aviso quando a descrição decide** — não feita: o dono pediu o aviso para todo código repetido. Se incomodar, é o próximo passo.
+
+### Consequências
+- ⚠️ Palavra escrita errada não conta como palavra: `PHILIPS` não acha `PHILLIPS`, fica a primeira linha, com aviso.

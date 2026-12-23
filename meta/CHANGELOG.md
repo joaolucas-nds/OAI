@@ -8,6 +8,12 @@ _(nada)_
 
 ---
 
+## [0.12.0] — 2026-12-22
+### Modificado
+- **Código em mais de uma linha: a descrição escolhe qual**, em vez de ficar sempre a primeira — ver DEC-018. O arquivo continua marcado como ambíguo, e a dica diz se foi pela descrição ou se ela não decidiu.
+
+---
+
 ## [0.11.0] — 2026-12-22
 ### Adicionado
 - **Código que está em mais de uma linha da planilha marca o arquivo como ambíguo** — ver DEC-017. A dica em «Por quê» mostra a linha usada e as outras, e a barra de status conta os casos.

@@ -288,6 +288,7 @@ class ThreadVarredura(QThread):
                     "codigo_casado": res.codigo_casado,
                     "ambiguo": res.ambiguo,
                     "outras_linhas": [self.motor.nomes_planilha[i] for i in res.empatadas],
+                    "pela_descricao": res.pela_descricao,
                 })
 
             # Ordena por score decrescente
@@ -552,9 +553,11 @@ def resumir_match(item: dict) -> tuple[str, str]:
         curto = f"⚠ ambíguo · {curto}"
         outras = item.get("outras_linhas")
         if outras:
+            escolha = ("Foi escolhida pela descrição" if item.get("pela_descricao")
+                       else "A descrição não decide. Foi usada a primeira")
             motivo = (
                 f"este código serve a {len(outras) + 1} linhas da planilha.\n"
-                f"Foi usada a primeira:\n  • {item.get('nome_planilha', '')}\n"
+                f"{escolha}:\n  • {item.get('nome_planilha', '')}\n"
                 "Também serve:\n" + "\n".join(f"  • {o}" for o in outras[:5])
                 + (f"\n  … e mais {len(outras) - 5}" if len(outras) > 5 else "")
                 + "\nSe for outra, corrija o «Novo nome» na tabela."

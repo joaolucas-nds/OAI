@@ -10,6 +10,8 @@ Hierarquia de decisão (DEC-001):
          próprio; casa por igualdade, qualquer que seja o tamanho (FIX-009).
       b) TEXTO LIVRE: códigos caçados no nome inteiro, sem medidas nem
          especificações (FIX-007/010), por igualdade ou truncamento (FIX-001/008).
+      Código que serve a mais de uma linha: a descrição escolhe, e o resultado sai
+      marcado como ambíguo (DEC-017, DEC-018).
   P2. Score fuzzy PONDERADO (DEC-002) — substitui o token_set_ratio puro que
       inflava nota para subconjuntos.
 
@@ -292,6 +294,7 @@ class Resultado:
     ambiguo: bool = False
     codigo_casado: str = ""     # qual código bateu (transparência)
     empatadas: list[int] = field(default_factory=list)  # as OUTRAS linhas do mesmo código
+    pela_descricao: bool = False  # True se a descrição desfez o empate; False = ficou a 1ª
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -325,7 +328,7 @@ class MotorMatching:
         ]
 
     # ── Match por campo (FIX-009) ──────────────────────────────────────────
-    def _match_campo(self, marca: str, codigos: list[str]) -> tuple[int | None, str, list[int]]:
+    def _match_campo(self, marca: str, codigos: list[str]) -> list[tuple[int, str]]:
         """
         Casa os códigos DECLARADOS em campo próprio, por igualdade.
 
@@ -333,11 +336,12 @@ class MotorMatching:
         marca. Código curto ('10', '191') só vale com a marca igual: sozinho, ele
         coincide com qualquer catálogo.
 
-        Devolve (linha, código, linhas que empataram com ela). No empate fica a primeira.
+        Devolve [(linha, código que bateu)] com TODAS as que empatam no melhor resultado,
+        na ordem da planilha. Vazia se nenhuma casa.
         """
         originais = {normalizar_codigo(c): c for c in codigos}  # a tela mostra como no nome
-        melhor_idx, melhor_cod, melhor_peso = None, "", (0, 0, False)
-        empatadas: list[int] = []
+        melhores: list[tuple[int, str]] = []
+        melhor_peso = (0, 0, False)
         for idx, (marca_plan, cods_plan) in enumerate(self.campos_planilha):
             mesma_marca = bool(marca) and marca == marca_plan
             iguais = [c for c in originais if c in cods_plan]
@@ -351,12 +355,12 @@ class MotorMatching:
             if not achados:
                 continue
             peso = (1 if iguais else 0, len(achados), mesma_marca)
-            if melhor_idx is None or peso > melhor_peso:
-                melhor_idx, melhor_cod, melhor_peso = idx, originais[achados[-1]], peso
-                empatadas = []
+            candidato = (idx, originais[achados[-1]])
+            if peso > melhor_peso:
+                melhores, melhor_peso = [candidato], peso
             elif peso == melhor_peso:
-                empatadas.append(idx)
-        return melhor_idx, melhor_cod, empatadas
+                melhores.append(candidato)
+        return melhores
 
     # ── Match no texto livre (bidirecional, FIX-001) ──────────────────────
     @staticmethod
@@ -370,12 +374,10 @@ class MotorMatching:
         minimo = GUARDA_TRUNCADO_NUMERICO if curto.isdigit() else GUARDA_COMPRIMENTO_CODIGO
         return len(curto) >= minimo and longo.startswith(curto)
 
-    def _match_codigo(self, codigos_arquivo: list[str]) -> tuple[int | None, str, list[int]]:
+    def _match_codigo(self, codigos_arquivo: list[str]) -> list[tuple[int, str]]:
         """Procura os códigos no texto das linhas. Devolve o mesmo que `_match_campo`."""
-        melhor_idx = None
+        melhores: list[tuple[int, str]] = []
         melhor_comp = 0
-        melhor_cod = ""
-        empatadas: list[int] = []
         for cod_arq in codigos_arquivo:
             for idx, cods_plan in enumerate(self.codigos_planilha):
                 for cod_plan in cods_plan:
@@ -384,14 +386,42 @@ class MotorMatching:
                         comp = max(len(cod_arq), len(cod_plan))
                         # match exato tem prioridade sobre continência de mesmo comprimento
                         peso = comp + (1 if exato else 0)
+                        candidato = (idx, cod_plan if exato else f"{cod_arq}~{cod_plan}")
                         if peso > melhor_comp:
-                            melhor_comp = peso
-                            melhor_idx = idx
-                            melhor_cod = cod_plan if exato else f"{cod_arq}~{cod_plan}"
-                            empatadas = []
-                        elif peso == melhor_comp and idx != melhor_idx and idx not in empatadas:
-                            empatadas.append(idx)
-        return melhor_idx, melhor_cod, empatadas
+                            melhores, melhor_comp = [candidato], peso
+                        elif peso == melhor_comp and all(idx != i for i, _ in melhores):
+                            melhores.append(candidato)
+        return melhores
+
+    # ── Empate de código (DEC-017, DEC-018) ───────────────────────────────
+    def _resultado_codigo(self, base: str, sufixo: str,
+                          candidatos: list[tuple[int, str]]) -> Resultado:
+        """
+        Escolhe entre as linhas do mesmo código e monta o Resultado.
+
+        Só concorre a linha com alguma palavra que as outras não têm todas E que está no
+        nome do arquivo ('UNIDADE', 'SOLEIRA'); entre essas, vence o maior score. Sem essa
+        exigência o score decidiria por tamanho de texto, não por sentido: 'DELTA - 2504-A'
+        viraria soleira. Se nenhuma concorre, fica a primeira. Aqui não há stopwords: 'PISO'
+        é comum no catálogo e mesmo assim separa piso de soleira.
+        """
+        escolhido, pela_descricao = candidatos[0], False
+        if len(candidatos) > 1:
+            base_norm = normalizar_texto(base)
+            palavras = {i: set(self.nomes_norm[i].split()) for i, _ in candidatos}
+            comuns = set.intersection(*palavras.values())
+            no_arquivo = {p for p in base_norm.split() if len(p) > 1} - comuns
+            concorrentes = [c for c in candidatos if palavras[c[0]] & no_arquivo]
+            if concorrentes:
+                escolhido = max(concorrentes, key=lambda c: score_ponderado(
+                    base_norm, self.nomes_norm[c[0]], self.pesos)[0])
+                pela_descricao = True
+        empatadas = [i for i, _ in candidatos if i != escolhido[0]]
+        return Resultado(
+            indice=escolhido[0], score=100.0, metodo="código",
+            base=base, sufixo_original=sufixo, codigo_casado=escolhido[1],
+            ambiguo=bool(empatadas), empatadas=empatadas, pela_descricao=pela_descricao,
+        )
 
     # ── Busca principal ────────────────────────────────────────────────────
     def buscar(self, nome_arquivo: str, threshold: float) -> Resultado:
@@ -406,23 +436,15 @@ class MotorMatching:
 
         # P1a — código declarado em campo próprio
         if declarados:
-            idx, cod, empatadas = self._match_campo(marca, declarados)
-            if idx is not None:
-                return Resultado(
-                    indice=idx, score=100.0, metodo="código",
-                    base=base, sufixo_original=sufixo, codigo_casado=cod,
-                    ambiguo=bool(empatadas), empatadas=empatadas,
-                )
+            candidatos = self._match_campo(marca, declarados)
+            if candidatos:
+                return self._resultado_codigo(base, sufixo, candidatos)
 
         # P1b — código no texto livre
         if codigos_arquivo:
-            idx, cod, empatadas = self._match_codigo(codigos_arquivo)
-            if idx is not None:
-                return Resultado(
-                    indice=idx, score=100.0, metodo="código",
-                    base=base, sufixo_original=sufixo, codigo_casado=cod,
-                    ambiguo=bool(empatadas), empatadas=empatadas,
-                )
+            candidatos = self._match_codigo(codigos_arquivo)
+            if candidatos:
+                return self._resultado_codigo(base, sufixo, candidatos)
 
         # GUARDA DE CÓDIGO AUSENTE (DEC-006, decisão do usuário):
         # Se o arquivo TEM um código de referência claro (não-medida) mas ele não

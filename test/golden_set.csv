@@ -82,9 +82,15 @@ iluminacao.csv,TUBOFORTE - LUMINARIA TUBOLAR PRETA 1X40 200A.webp,01836,ativo,to
 pisos.csv,DAMME - 27385 - PR12118 - PISO PORC POL RETIF NERO MARQUINA 61X120 UNIDADE.webp,27385,ativo,codigo_repetido,SINTETICO: PR12118 esta em 27351 e 27385; o Interno desempata,
 pisos.csv,"DAMME - PR12118 - PISO PORC POL RETIF NERO MARQUINA 61X120 CX 2,20MT² (Ambiente).webp",27351,ativo,codigo_repetido,sem Interno no nome: PR12118 serve a 27351 (caixa) e 27385 (unidade),sim
 pisos.csv,"DELTA - 2504-A - PISO PORC ACET RETIF TERRA NERA-R84 IN 84X120 CX 3,00MT².webp",27309,ativo,codigo_repetido,sem Interno no nome: 2504-A serve a 27309 (piso) e 27371 (soleira),sim
-pisos.csv,PISO NERO MARQUINA PR12118.webp,27351,ativo,codigo_repetido,"SINTETICO: codigo no texto livre, sem campo proprio; empata do mesmo jeito",sim
-pisos.csv,DAMME - PR12118 - PISO PORC POLIDO NERO MARQUINA 61X120 UNIDADE.webp,27385,pendente,codigo_repetido,"a descricao diz UNIDADE, mas o empate fica com a primeira linha (caixa); hoje so avisa (DEC-017)",sim
+pisos.csv,PISO NERO MARQUINA PR12118.webp,27351,ativo,codigo_repetido,"SINTETICO: nada no nome diferencia as linhas; fica a primeira, mesmo a outra tendo nota maior",sim
+pisos.csv,DAMME - PR12118 - PISO PORC POLIDO NERO MARQUINA 61X120 UNIDADE.webp,27385,ativo,codigo_repetido,a descricao diz UNIDADE e desempata (DEC-018); antes ficava com a caixa,sim
 pisos.csv,DAMME - 27351 - PR12118 - PISO PORC POLIDO NERO MARQUINA 61X120 CX.webp,27351,ativo,codigo_repetido,SINTETICO: o Interno casa com a primeira linha; a outra vem depois e vale menos,
 pisos.csv,DELTA - 27371 - PR12118 - SOLEIRA TERRA NERA.webp,27371,ativo,codigo_repetido,SINTETICO: duas linhas empatam e uma terceira vale mais; o empate velho nao conta,
 pisos.csv,NERO MARQUINA PR12118 S08201MB.webp,27498,ativo,codigo_repetido,"SINTETICO: texto livre, o codigo mais longo vence depois de um empate",
 pisos.csv,VPC58015 NERO MARQUINA PR12118.webp,29253,ativo,codigo_repetido,"SINTETICO: texto livre, o codigo mais longo vence antes do empate",
+pisos.csv,DELTA - 2504-A - SOLEIRA TERRA NERA 15X84.webp,27371,ativo,codigo_repetido,SINTETICO: a descricao diz SOLEIRA e desempata (DEC-018),sim
+pisos.csv,DELTA - 2504-A - PISO.webp,27309,ativo,codigo_repetido,"SINTETICO: PISO e palavra comum no catalogo, mas aqui diferencia as duas linhas",sim
+pisos.csv,DELTA - 2504-A.webp,27309,ativo,codigo_repetido,SINTETICO: sem descricao fica a primeira; a nota sozinha escolheria a soleira por ter texto mais curto,sim
+pisos.csv,NERO MARQUINA PR12118 UNIDADE.webp,27385,ativo,codigo_repetido,"SINTETICO: texto livre, desempata do mesmo jeito",sim
+pisos.csv,DELTA - 2504-A - TERRA NERA 84 X 120.webp,27309,ativo,codigo_repetido,"SINTETICO: o X solto da medida so aparece na linha da soleira e nao pode decidir",sim
+pisos.csv,DELTA - 2504-A - SOLEIRA TERRA NERA IN 15 X 84.webp,27371,ativo,codigo_repetido,SINTETICO: o nome tem palavra das duas linhas (IN e SOLEIRA); vence o maior score,sim

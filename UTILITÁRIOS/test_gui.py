@@ -181,22 +181,35 @@ def main() -> int:
         print("\nCódigo que está em duas linhas da planilha (DEC-017)")
         sem_interno = "DAMME - PR12118 - PISO NERO MARQUINA 61X120.webp"
         com_interno = "DAMME - 27385 - PR12118 - PISO NERO MARQUINA 61X120.webp"
+        unidade = "DAMME - PR12118 - PISO NERO MARQUINA UNIDADE.webp"
+        truncado = "PISO ESMALTADO VPC5800.webp"   # começo de VPC58004 e de VPC58007
         pisos = tmp / "pisos"
         pisos.mkdir()
-        for nome in (sem_interno, com_interno):
+        for nome in (sem_interno, com_interno, unidade, truncado):
             (pisos / nome).touch()
         j._carregar_planilha(str(RAIZ / "test" / "referencias" / "pisos.csv"))
         j.cfg["ultima_pasta"] = str(pisos)
         escanear(app, j)
         linha = {tab.item(r, 1).text(): r for r in range(tab.rowCount())}
         porque = {n: tab.item(r, app_main.IDX_PORQUE) for n, r in linha.items()}
-        conferir("só o arquivo sem Interno é ambíguo", {n: i.text() for n, i in porque.items()}, {
-            sem_interno: "⚠ ambíguo · código PR12118", com_interno: "código PR12118"})
+        conferir("só o arquivo com Interno não é ambíguo", {n: i.text() for n, i in porque.items()}, {
+            sem_interno: "⚠ ambíguo · código PR12118", com_interno: "código PR12118",
+            unidade: "⚠ ambíguo · código PR12118",
+            truncado: "⚠ ambíguo · código VPC5800~VPC58007"})   # o código da linha escolhida
         dica = porque[sem_interno].toolTip()
         conferir("a dica mostra a linha usada e a outra, nesta ordem",
                  0 < dica.find("DAMME - 27351") < dica.find("DAMME - 27385"), True)
-        conferir("continua marcado", len(enviado()), 2)
-        conferir("a barra de status conta", "1 ambíguo" in j.status.currentMessage(), True)
+        conferir("e diz que a descrição não decidiu", "Foi usada a primeira" in dica, True)
+        dica = porque[unidade].toolTip()
+        conferir("com UNIDADE no nome, a ordem se inverte (DEC-018)",
+                 0 < dica.find("DAMME - 27385") < dica.find("DAMME - 27351"), True)
+        conferir("e diz que foi pela descrição", "pela descrição" in dica, True)
+        conferir("linha com o código escrito duas vezes conta uma vez",
+                 "serve a 2 linhas" in porque[truncado].toolTip(), True)
+        conferir("o novo nome é o da linha escolhida", enviado()[unidade],
+                 "DAMME - 27385 - PR12118 - PISO PORC POLIDO NERO MARQUINA 61X120 UNIDADE.webp")
+        conferir("continua marcado", len(enviado()), 4)
+        conferir("a barra de status conta", "3 ambíguo" in j.status.currentMessage(), True)
         j.cfg["ultima_pasta"] = str(pasta)
 
         print("\nEscolha manual e planilha sem as colunas")
