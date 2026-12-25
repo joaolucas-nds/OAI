@@ -522,3 +522,38 @@ No empate, ficava a primeira linha. Um dos 13 arquivos reais (`PR12118 … UNIDA
 
 ### Consequências
 - ⚠️ Palavra escrita errada não conta como palavra: `PHILIPS` não acha `PHILLIPS`, fica a primeira linha, com aviso.
+
+---
+
+## DEC-019 — Planilha `.xls`: biblioteca xlrd, e `Código` vale como Interno
+**Data:** 2026-12-23 · **Status:** aceita (pedido do dono: «Faça o programa abrir planilhas .xls»)
+
+### Contexto
+O diálogo oferecia `.xls`, e o loader só lia `.xlsx`. O `.xls` exportado do sistema da loja também chama o Interno de `Código`: só abrir o arquivo daria nomes finais sem o Interno, sem aviso.
+
+### Decisão
+1. O leitor é escolhido pelos primeiros bytes do arquivo, não pela extensão: `xlrd` para o Excel antigo, `openpyxl` para o resto.
+2. O `xlrd` só é importado ao abrir um `.xls`. Sem ele, o resto funciona e a mensagem traz o comando de instalação.
+3. Sem coluna `Interno`, a `Código` ocupa o lugar dela no texto montado. Com as duas, vale `Interno`.
+
+### Medição *[medido por instrumento]*
+O texto montado de `Iluminação.xls` é igual, nas 66 linhas, ao da referência `iluminacao.csv`. Nenhuma planilha CSV da pasta tem coluna `Código`. Os zeros à esquerda se mantêm porque o sistema grava tudo como texto.
+
+### Alternativas consideradas
+- **Tirar `.xls` do diálogo** — rejeitada: é o formato que o sistema exporta.
+- **Renomear `Código` para `Interno` ao carregar** — rejeitada: a tela mostraria uma coluna que não existe na planilha.
+
+### Consequências
+- ⚠️ Se alguém gravar o código como número no Excel, o zero à esquerda se perde na planilha, antes de o programa ler.
+- O teste usa `test/exemplo.xls`, inventado: os `.xls` reais trazem custo e fornecedor, e o repositório é legível sem senha.
+
+---
+
+## FIX-013 — Unidade elétrica e peso lidos como código de produto
+**Data:** 2026-12-23 · **Status:** resolvida na 0.13.0
+
+- **Sintoma:** `SCHNEIDER - DR … 4P 30MA … EZ9R33425`, produto não cadastrado, casava com nota 100 no 2P `EZ9R33225`.
+- **Causa raiz:** a lista do FIX-010 não tinha `MA`, `VA`, `GR` nem polos com amperagem (`3P16A`). `30MA` virava código e batia com qualquer linha que o tivesse.
+- **Solução:** as quatro formas entram em `REGEX_NAO_CODIGO`.
+- **Medição** *[medido por instrumento]*: 1.051 nomes contra oito planilhas; só esse arquivo mudou.
+- **Lição:** cada catálogo novo traz unidades novas. Planilha nova se mede antes de confiar nela.

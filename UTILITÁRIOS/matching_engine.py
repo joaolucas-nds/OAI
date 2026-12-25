@@ -50,8 +50,9 @@ REGEX_NAO_CODIGO = re.compile(
     r'(?<![A-Z0-9.,])(?:'
     # medida de 2+ componentes: 85X215X60, 213X150X13CM, 100X 120, 100X150X
     rf'{_NUM_UN}(?:\s*X\s*{_NUM_UN})+X?(?:CX)?'
-    r'|\d{1,4}(?:MM|CM|KG|KW|W|V|K|LM|ML|PCS?)'    # unidade colada: 160MM, 3000K
+    r'|\d{1,4}(?:MM|CM|KG|GR|KW|W|VA|V|MA|K|LM|ML|PCS?)'  # unidade colada: 160MM, 30MA
     r'|\d{1,3}(?:AH|A|L|G|M)'                      # 200A, 100L
+    r'|\d{1,2}P\d{1,3}A'                          # polos + amperagem: 3P16A
     r'|\d{1,2}X[A-Z]\d{2}'                         # lâmpada x soquete: 1XE27
     r'|\d{1,2}[A-Z]{3,}'                           # contagem + palavra: 1FIXA, 2BITS
     r')(?![A-Z0-9])',

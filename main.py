@@ -1,6 +1,6 @@
 """
 OrganizadorArquivos - Ferramenta de organização inteligente de arquivos
-Usa fuzzy matching para associar arquivos físicos a entradas de planilha CSV/XLSX.
+Usa fuzzy matching para associar arquivos físicos a entradas de planilha CSV/XLSX/XLS.
 """
 
 import sys
@@ -1191,7 +1191,7 @@ class JanelaPrincipal(QMainWindow):
         # Linha 1: arquivo + pasta
         linha1 = QHBoxLayout()
 
-        btn_csv = QPushButton("📂  Carregar CSV / XLSX")
+        btn_csv = QPushButton("📂  Carregar CSV / XLSX / XLS")
         btn_csv.setFixedHeight(32)
         btn_csv.clicked.connect(self._carregar_planilha)
         linha1.addWidget(btn_csv)
@@ -1574,7 +1574,7 @@ if __name__ == "__main__":
 # ─────────────────────────────────────────────────────────────────────────────
 #
 # 1. Instalar dependências:
-#    pip install PySide6 pandas openpyxl rapidfuzz chardet pyinstaller
+#    pip install PySide6 pandas openpyxl xlrd rapidfuzz chardet pyinstaller
 #
 # 2. Gerar o executável .exe (sem janela de console):
 #    pyinstaller --onefile --windowed --name "OrganizadorArquivos" main.py

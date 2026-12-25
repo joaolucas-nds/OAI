@@ -212,6 +212,51 @@ def main() -> int:
         conferir("a barra de status conta", "3 ambíguo" in j.status.currentMessage(), True)
         j.cfg["ultima_pasta"] = str(pasta)
 
+        print("\nPlanilha .xls do sistema da loja (DEC-019)")
+        xls = RAIZ / "test" / "exemplo.xls"
+        df_xls = app_main.carregar_planilha(xls)
+        conferir("tudo texto: zero à esquerda, número sem .0, vazio sem nan",
+                 df_xls.iloc[:, [0, 2, 5]].values.tolist(),
+                 [["00611", "EB80383", "12"], ["28960", "PRM0720", "3.5"], ["28961", "99000017", ""]])
+        lampadas = tmp / "lampadas"
+        lampadas.mkdir()
+        for nome in ("EMBULED - EB80383 - ABAJUR.png", "SCHNEIDER - CONJ CLARIS PRM0720.png"):
+            (lampadas / nome).touch()
+        avisos.clear()
+        j._carregar_planilha(str(xls))
+        conferir("abre sem erro", avisos, [])
+        j.cb_col_pasta_destino.setCurrentText("Grupo")
+        j.cfg["ultima_pasta"] = str(lampadas)
+        conferir("a coluna Código entra no nome como Interno", escanear(app, j), {
+            "EMBULED - EB80383 - ABAJUR.png":
+                "EMBULED - 00611 - EB80383 - ABAJUR LUMIN. 3D EXEMPLO 4W 5V.png",
+            "SCHNEIDER - CONJ CLARIS PRM0720.png":
+                "SCHNEIDER - 28960 - PRM0720 - CONJ 1 INT SPL + TOM 2P+T 10A.png"})
+        conferir("o Grupo vira pasta sem os espaços do fim",
+                 {c["pasta_destino"] for c in aba.obter_selecionados()}, {"001 - ELETRICOS"})
+
+        # Com Interno e Código na mesma planilha, vale o Interno.
+        ambas = app_main.pd.DataFrame([["1", "2", "M", "R", "D"]], columns=[
+            "Código", "Interno", "Marca", "Código Referência", "Descrição"])
+        conferir("Interno tem precedência sobre Código",
+                 app_main.compor_texto_matching(ambas), ["M - 2 - R - D"])
+
+        # Há sistema que salva .xlsx com nome .xls: vale o conteúdo, não a extensão.
+        disfarcado = tmp / "disfarcado.xls"
+        df_xls.to_excel(tmp / "certo.xlsx", index=False)
+        (tmp / "certo.xlsx").rename(disfarcado)
+        conferir("xlsx com nome .xls também abre",
+                 app_main.carregar_planilha(disfarcado).values.tolist(), df_xls.values.tolist())
+
+        xlrd_real = sys.modules.get("xlrd")
+        sys.modules["xlrd"] = None   # como se não estivesse instalada
+        j._carregar_planilha(str(xls))
+        conferir("sem a biblioteca, diz o que instalar",
+                 "pip install xlrd" in "".join(avisos), True)
+        sys.modules["xlrd"] = xlrd_real
+        avisos.clear()
+        j.cfg["ultima_pasta"] = str(pasta)
+
         print("\nEscolha manual e planilha sem as colunas")
         j._carregar_planilha(str(planilha))
         j.cb_col_matching.setCurrentText("Código Referência")

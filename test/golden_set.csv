@@ -94,3 +94,14 @@ pisos.csv,DELTA - 2504-A.webp,27309,ativo,codigo_repetido,SINTETICO: sem descric
 pisos.csv,NERO MARQUINA PR12118 UNIDADE.webp,27385,ativo,codigo_repetido,"SINTETICO: texto livre, desempata do mesmo jeito",sim
 pisos.csv,DELTA - 2504-A - TERRA NERA 84 X 120.webp,27309,ativo,codigo_repetido,"SINTETICO: o X solto da medida so aparece na linha da soleira e nao pode decidir",sim
 pisos.csv,DELTA - 2504-A - SOLEIRA TERRA NERA IN 15 X 84.webp,27371,ativo,codigo_repetido,SINTETICO: o nome tem palavra das duas linhas (IN e SOLEIRA); vence o maior score,sim
+schneider.csv,SCHNEIDER - CONJ 1 INT SPL + TOM 2P+T 10A CLARIS PRM0720.png,14550,ativo,codigo_na_descricao,codigo no fim da descricao; nome de 2 campos,
+schneider.csv,SCHNEIDER - CONJ 1 INT SPL+1 INT PAR 10A PLBR MILUZ S3B62090 Desc.png,14533,ativo,codigo_na_descricao,codigo no fim da descricao; nome de 2 campos,
+schneider.csv,SCHNEIDER - CONJ 2 INT SPL+1 TOM 2P+T 10A MILUZ S3B69050.png,14545,ativo,codigo_na_descricao,codigo no fim da descricao; nome de 2 campos,
+schneider.csv,SCHNEIDER - CONJ RJ11 2 FIOS+M 4P PD TELEBRAS CLARIS PRM0940.png,14525,ativo,codigo_na_descricao,codigo no fim da descricao; nome de 2 campos,
+schneider.csv,SCHNEIDER - DISJ 3P 10A DIN EZ9F33310.png,14576,ativo,codigo_na_descricao,codigo no fim da descricao; nome de 2 campos,
+schneider.csv,SCHNEIDER - DR INTERR DIF RESID 2P 30MA 25A AC EASY9 DIN EZ9R33225.png,14586,ativo,codigo_na_descricao,codigo no fim da descricao; nome de 2 campos,
+schneider.csv,SCHNEIDER - DR INTERR DIF RESID 4P 30MA 25A AC ASY9 DIN EZ9R33425.png,SEM_MATCH,ativo,token_nao_codigo,EZ9R33425 nao existe; 30MA (corrente) ancorava no 2P com nota 100 (FIX-013),
+schneider.csv,SCHNEIDER - QUADRO DISTRIB PRAGMA 1 FILA 12 MOD MINI PRAGMA.png,15741,ativo,sem_codigo,sem codigo no nome; casa pela descricao,
+schneider.csv,SCHNEIDER - TOMADA 3P16A.png,SEM_MATCH,ativo,token_nao_codigo,SINTETICO: polos e amperagem ancoravam no disjuntor 14577 (FIX-013),
+schneider.csv,SCHNEIDER - TRANSFORMADOR 16VA.png,SEM_MATCH,ativo,token_nao_codigo,SINTETICO: potencia ancorava na cigarra 14526 (FIX-013),
+iluminacao.csv,TUBOFORTE - LUMINARIA TUBOLAR PRETA 1X40 150GR.webp,01836,ativo,token_nao_codigo,"SINTETICO: 150GR e peso; lido como codigo, bloqueava o fuzzy certo (FIX-013)",

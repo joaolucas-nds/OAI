@@ -18,7 +18,7 @@ Ferramenta desktop (Windows) que organiza arquivos em massa usando uma planilha 
 ## Stack Tecnológica
 - **Linguagem:** Python 3.11+
 - **Interface gráfica:** PySide6 (Qt6)
-- **Leitura de dados:** pandas + openpyxl (XLSX) / leitura nativa CSV
+- **Leitura de dados:** pandas + openpyxl (XLSX) + xlrd (XLS, DEC-019) / leitura nativa CSV
 - **Detecção de encoding:** chardet
 - **Comparação aproximada:** RapidFuzz (`fuzz`, `process`) — usado dentro de `UTILITÁRIOS/matching_engine.py`, não em `main.py`
 - **Operações de arquivo:** pathlib + shutil (stdlib)
@@ -52,7 +52,8 @@ OrganizadorArquivos/
 │   ├── test_gui.py               # teste da janela sem monitor (DEC-014)
 │   └── test_actions.py           # teste das 5 ações e do desfazer, em pasta temporária (FIX-012)
 ├── test/
-│   ├── referencias/              # catálogos congelados: pisos, portas, iluminacao — ver DEC-010
+│   ├── referencias/              # catálogos congelados: pisos, portas, iluminacao, schneider — ver DEC-010
+│   ├── exemplo.xls               # planilha .xls inventada, para o teste da janela (DEC-019)
 │   └── golden_set.csv            # casos com referencia, id_esperado (Interno), status e ambiguo
 ├── config.json                    # gerado na 1ª execução (não versionar dados sensíveis)
 └── dist/OrganizadorArquivos.exe  # saída do PyInstaller

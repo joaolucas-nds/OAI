@@ -8,6 +8,17 @@ _(nada)_
 
 ---
 
+## [0.13.0] — 2026-12-23
+### Adicionado
+- **Abre planilha `.xls`** — ver DEC-019. Pede a biblioteca `xlrd` (`python -m pip install xlrd`); sem ela, CSV e `.xlsx` seguem funcionando, e o programa diz o que instalar.
+- A coluna `Código` vale como Interno quando a planilha não tem `Interno`.
+- Golden set: SCHNEIDER como quarta referência e 11 casos novos.
+
+### Corrigido
+- `30MA`, `16VA`, `3P16A` e `150GR` eram lidos como código de produto — FIX-013.
+
+---
+
 ## [0.12.0] — 2026-12-22
 ### Modificado
 - **Código em mais de uma linha: a descrição escolhe qual**, em vez de ficar sempre a primeira — ver DEC-018. O arquivo continua marcado como ambíguo, e a dica diz se foi pela descrição ou se ela não decidiu.

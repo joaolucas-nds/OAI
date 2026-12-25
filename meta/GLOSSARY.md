@@ -7,7 +7,7 @@
 
 ## Conceitos do projeto
 - **Código de referência** — código do fabricante (ex: `1660730013300`, `PR70671`, `00611`). Aparece no nome do arquivo, no padrão `Marca - Código Referência - Descrição`. É a âncora principal do matching. NÃO confundir com código interno.
-- **Código interno** — ID do sistema da loja (coluna `Interno`, 5 dígitos). É a chave de identidade do golden set (DEC-008). Aparece no segundo campo dos nomes de 4 campos (252 de 255 arquivos em `Pisos` e `Portas e Janelas`, medido em 2026-12-22) e então ancora o match; os nomes de 3 campos não o trazem.
+- **Código interno** — ID do sistema da loja (coluna `Interno`; `Código` no `.xls` exportado do sistema; 5 dígitos). É a chave de identidade do golden set (DEC-008). Aparece no segundo campo dos nomes de 4 campos (252 de 255 arquivos em `Pisos` e `Portas e Janelas`, medido em 2026-12-22) e então ancora o match; os nomes de 3 campos não o trazem.
 - **Código declarado** — o que ocupa um campo próprio no nome (`MARCA - INTERNO - CÓDIGO - DESCRIÇÃO`), por oposição a um número solto na descrição. Só ele identifica o produto quando existe (DEC-012).
 - **Sufixo (de variação)** — marcador no FIM do nome que indica uma variação da mesma imagem: `(A)` = ambiente, `v2`/`v3` = segunda/terceira versão, `face 2` = variação de face. É destacado antes do matching e reescrito depois (`(A)`→`(Ambiente)`), conforme a tabela configurável.
 - **Base (do nome)** — o nome do arquivo sem extensão e sem sufixo de variação, usado para o matching. Ex: de `ALMEIDA - 00611 - PISO... (A).jpg` a base é `ALMEIDA - 00611 - PISO...`.

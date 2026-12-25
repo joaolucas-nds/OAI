@@ -1,5 +1,5 @@
 """
-spreadsheet_loader.py — Carga da planilha (CSV/XLSX) como TEXTO.
+spreadsheet_loader.py — Carga da planilha (CSV/XLSX/XLS) como TEXTO.
 
 Ponto ÚNICO de leitura, usado pela GUI (`main.py`) e pelo harness
 (`test_matching.py`). Existe por causa do FIX-005: a leitura estava escrita
@@ -25,6 +25,11 @@ COLS_MATCHING = ("Marca", "Interno", "Código Referência", "Descrição")
 # Sem estas três o motor não acha o código no lugar. O Interno só ajuda: os nomes
 # de arquivo de 3 campos não o trazem.
 COLS_OBRIGATORIAS = ("Marca", "Código Referência", "Descrição")
+# O .xls exportado do sistema da loja chama o Interno de "Código" (DEC-019).
+OUTRO_NOME = {"Interno": "Código"}
+
+# Primeiros bytes do Excel antigo (.xls). Vale o conteúdo: há .xlsx salvo como .xls.
+ASSINATURA_XLS = bytes.fromhex("D0CF11E0A1B11AE1")
 
 
 def detectar_encoding(caminho: str | Path) -> str:
@@ -64,9 +69,29 @@ def detectar_separador(caminho: str | Path, encoding: str) -> str:
     return max(SEPARADORES, key=primeira.count)
 
 
+def escolher_leitor(caminho: str) -> str:
+    """
+    Devolve o leitor do pandas para o Excel: `xlrd` só lê .xls, `openpyxl` só lê .xlsx.
+
+    O import fica aqui dentro para que CSV e .xlsx funcionem sem o xlrd, e escrito por
+    extenso para o PyInstaller enxergá-lo: o pandas o importa por nome, em tempo de execução.
+    """
+    with open(caminho, "rb") as f:
+        if f.read(len(ASSINATURA_XLS)) != ASSINATURA_XLS:
+            return "openpyxl"
+    try:
+        import xlrd  # noqa: F401
+    except ImportError as e:
+        raise RuntimeError(
+            "Para abrir planilha .xls falta a biblioteca xlrd.\n"
+            "Instale com:  python -m pip install xlrd"
+        ) from e
+    return "xlrd"
+
+
 def carregar_planilha(caminho: str | Path) -> pd.DataFrame:
     """
-    Lê CSV ou XLSX SEMPRE como texto e devolve o DataFrame com colunas limpas.
+    Lê CSV, XLSX ou XLS SEMPRE como texto e devolve o DataFrame com colunas limpas.
 
     Os dois argumentos que importam (FIX-005):
 
@@ -97,7 +122,7 @@ def carregar_planilha(caminho: str | Path) -> pd.DataFrame:
     else:
         df = pd.read_excel(
             caminho,
-            engine="openpyxl",
+            engine=escolher_leitor(caminho),
             dtype=str,
             keep_default_na=False,
         )
@@ -132,7 +157,8 @@ def compor_texto_matching(df: pd.DataFrame) -> list[str]:
     `Nome Imagem`, que uma fórmula arrastada corrompe sem avisar. Célula vazia é
     pulada, para não criar campo vazio no meio.
     """
-    colunas = [coluna_como_texto(df, c) for c in COLS_MATCHING if c in df.columns]
+    nomes = [c if c in df.columns else OUTRO_NOME.get(c) for c in COLS_MATCHING]
+    colunas = [coluna_como_texto(df, c) for c in nomes if c in df.columns]
     return [" - ".join(v.strip() for v in linha if v.strip()) for linha in zip(*colunas)]
 
 
