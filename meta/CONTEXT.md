@@ -32,7 +32,7 @@ Ferramenta desktop (Windows) que organiza arquivos em massa usando uma planilha 
 - **Linha de base:** `test/golden_set.csv` contra `test/referencias/`, curados à mão; nenhum comando os regrava (DEC-010).
 - **Na tela, pelo dono:** a janela, os tooltips e as cores da tabela, e as ações sobre arquivos reais.
 - **O que o ambiente do chat não mostra:** a janela do PySide6 num monitor e o `.exe` do PyInstaller. O motor, o loader e o harness rodam lá.
-- **Build:** `pyinstaller --onefile --windowed main.py`, só quando o dono pedir.
+- **Build:** `python -m PyInstaller --onefile --windowed --name OrganizadorArquivos --paths UTILITÁRIOS main.py`, só quando o dono pedir.
 
 ## Estrutura do Projeto
 ```

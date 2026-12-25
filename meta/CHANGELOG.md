@@ -4,7 +4,11 @@
 > **Cresce**: entradas novas no topo. Registra só o que foi de fato concluído/entregue.
 
 ## [Não lançado]
-_(nada)_
+### Adicionado
+- `README.md`: o que o programa faz, instalação, uso, planilha e testes.
+
+### Corrigido
+- Comando de geração do executável na documentação: faltava `--paths UTILITÁRIOS`, e o executável não abria.
 
 ---
 
