@@ -52,7 +52,19 @@ from PySide6.QtGui import QColor, QFont, QIcon, QPalette
 # CONFIGURAÇÕES GLOBAIS
 # ─────────────────────────────────────────────────────────────────────────────
 
-CONFIG_FILE = Path(__file__).parent / "config.json"
+def pasta_do_programa() -> Path:
+    """
+    Pasta onde o programa mora: a do .exe, ou a do main.py quando roda pelo Python.
+
+    No .exe de arquivo único, `__file__` aponta para uma pasta temporária que o
+    PyInstaller recria a cada abertura: o que se grava lá some (FIX-014).
+    """
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).resolve().parent
+    return Path(__file__).resolve().parent
+
+
+CONFIG_FILE = pasta_do_programa() / "config.json"
 
 # Opção da «Col. matching» em que o programa monta o texto a partir das colunas
 # cruas (DEC-013). No config.json ela é gravada como "", o valor padrão.
@@ -1577,7 +1589,8 @@ if __name__ == "__main__":
 #    pip install PySide6 pandas openpyxl xlrd rapidfuzz chardet pyinstaller
 #
 # 2. Gerar o executável .exe (sem janela de console):
-#    pyinstaller --onefile --windowed --name "OrganizadorArquivos" main.py
+#    python -m PyInstaller --onefile --windowed --name OrganizadorArquivos --paths UTILITÁRIOS main.py
+#    Sem o --paths, o .exe não acha o motor e não abre (FIX-014).
 #
 # 3. O .exe será gerado em:  dist/OrganizadorArquivos.exe
 #    O config.json será criado na mesma pasta do .exe na primeira execução.

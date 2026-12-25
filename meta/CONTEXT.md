@@ -24,7 +24,7 @@ Ferramenta desktop (Windows) que organiza arquivos em massa usando uma planilha 
 - **Operações de arquivo:** pathlib + shutil (stdlib)
 - **Log/export:** openpyxl
 - **Build do executável:** PyInstaller (`--onefile --windowed`)
-- **Persistência de config:** JSON local (`config.json` ao lado do .exe)
+- **Persistência de config:** JSON local (`config.json` ao lado do .exe, ou do `main.py`; FIX-014)
 - **Testes:** golden set + harness (`UTILITÁRIOS/test_matching.py`, sem argumentos; o alvo vivo está no STATUS) — ver DEC-008 e DEC-010
 
 ## Build e validação (a rede deste projeto)

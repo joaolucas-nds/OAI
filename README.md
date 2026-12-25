@@ -87,7 +87,7 @@ python -m pip install pyinstaller
 python -m PyInstaller --onefile --windowed --name OrganizadorArquivos --paths UTILITÁRIOS main.py
 ```
 
-O resultado sai em `dist\`. Limitação atual: o executável não guarda as preferências entre uma abertura e outra. Rodando por `python main.py`, elas ficam em `config.json`.
+O resultado sai em `dist\`. As preferências ficam em `config.json`, na mesma pasta do executável; deixe-o numa pasta em que você possa gravar.
 
 ## Estrutura
 

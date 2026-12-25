@@ -257,6 +257,14 @@ def main() -> int:
         avisos.clear()
         j.cfg["ultima_pasta"] = str(pasta)
 
+        print("\nPreferências no executável (FIX-014)")
+        conferir("pelo Python, ficam ao lado do main.py", app_main.pasta_do_programa(), RAIZ)
+        sys.frozen, python_real = True, sys.executable   # como o PyInstaller deixa
+        sys.executable = str(tmp / "OrganizadorArquivos.exe")
+        conferir("no .exe, ficam ao lado dele", app_main.pasta_do_programa(), tmp.resolve())
+        del sys.frozen
+        sys.executable = python_real
+
         print("\nEscolha manual e planilha sem as colunas")
         j._carregar_planilha(str(planilha))
         j.cb_col_matching.setCurrentText("Código Referência")

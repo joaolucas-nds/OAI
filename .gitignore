@@ -13,6 +13,11 @@ Thumbs.db
 __pycache__/
 *.py[cod]
 
+# Saida do PyInstaller. O .exe pode passar de 100 MB, o limite do GitHub por arquivo.
+build/
+dist/
+*.spec
+
 # Preferencias e ultima pasta da GUI: main.py grava na raiz ao rodar.
 config.json
 

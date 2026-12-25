@@ -4,11 +4,18 @@
 > **Cresce**: entradas novas no topo. Registra só o que foi de fato concluído/entregue.
 
 ## [Não lançado]
+_(nada)_
+
+---
+
+## [0.13.1] — 2026-12-25
 ### Adicionado
 - `README.md`: o que o programa faz, instalação, uso, planilha e testes.
 
 ### Corrigido
-- Comando de geração do executável na documentação: faltava `--paths UTILITÁRIOS`, e o executável não abria.
+- Comando de geração do executável na documentação: faltava `--paths UTILITÁRIOS`, e o executável não abria — FIX-014.
+- O executável guarda as preferências, em `config.json` ao lado dele — FIX-014.
+- `.gitignore` cobre a saída do PyInstaller (`build/`, `dist/`, `*.spec`).
 
 ---
 
