@@ -64,9 +64,6 @@ Os pesos de `PesosScore` passam no golden set mas não são ótimos. Com um gold
 ### 2026-12-22 — Escolher entre as candidatas na própria tabela
 Quando o código serve a duas linhas, deixar trocar a linha escolhida com um clique, em vez de corrigir o «Novo nome» à mão. A lista das outras linhas já existe (`Resultado.empatadas`, DEC-017).
 
-### 2026-12-22 — Avisar ambíguo só quando a descrição não decide
-Hoje avisa sempre que o código se repete, como o dono pediu (DEC-017). Se o aviso cansar, basta usar `Resultado.pela_descricao` (DEC-018).
-
 ### 2026-05-31 (2ª sessão) — UX de revisão (pesquisa)
 Padrões coletados: barra de ações contextual flutuante ao selecionar linhas (Jira/ClickUp), colunas-âncora fixas (pinned) ao rolar horizontalmente, edição inline com confirmação clara, feedback visual + undo para operações em massa. Aplicar quando reformar a GUI.
 
@@ -106,6 +103,7 @@ _(vazio)_
 
 ## 🚫 Descartadas
 > Ideia avaliada e recusada. O motivo evita reabrir a discussão depois.
+- **Avisar ambíguo só quando a descrição não decide** — recusada pelo dono em 2026-12-26: o aviso fica sempre. Se um dia cansar, basta usar `Resultado.pela_descricao` (DEC-018).
 - **`token_set_ratio` como scorer principal** — descartado porque retorna 100 para subconjuntos, inflando score de pouca semelhança (DEC-002).
 - **Hierarquia de pastas por marca** — descartada porque o nome já ordena por marca alfabeticamente; pastas profundas atrapalham o fluxo do usuário.
 - **Atalhos `.lnk` em vez de duplicar** — descartado para este caso porque os arquivos são abertos em outros programas (ex: Figma) que não tratam atalho como o arquivo real.

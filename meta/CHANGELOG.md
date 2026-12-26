@@ -4,7 +4,8 @@
 > **Cresce**: entradas novas no topo. Registra só o que foi de fato concluído/entregue.
 
 ## [Não lançado]
-_(nada)_
+### Adicionado
+- `LICENSE`: licença MIT — ver DEC-020.
 
 ---
 

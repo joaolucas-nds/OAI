@@ -98,3 +98,7 @@ O resultado sai em `dist\`. As preferências ficam em `config.json`, na mesma pa
 | `UTILITÁRIOS/spreadsheet_loader.py` | A leitura da planilha |
 | `test/` | Catálogos e casos de teste |
 | `meta/` | Documentação do projeto: [decisões](meta/DECISIONS.md), [versões](meta/CHANGELOG.md) e [estado atual](meta/STATUS.md) |
+
+## Licença
+
+[MIT](LICENSE).

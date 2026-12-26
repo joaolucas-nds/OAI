@@ -38,22 +38,19 @@
 - **Coluna `Descrição` como matching na GUI é fraca** *[medido por instrumento, 2026-12-22]*: em Portas e Janelas, 82 de 140 arquivos ficam sem o match que deveriam ter e 1 casa com a linha errada (`1810.1` → `1810.2`), porque ela não traz o código em campo próprio. Com `Código Referência` ou `Nome Imagem`: 0 erros. **Usar o automático.**
 - **Código repetido no catálogo** *[medido por instrumento]*: `PR12118` (27351 caixa, 27385 unidade) e `2504-A` (27309 piso, 27371 soleira) em Pisos; `1404010809` (28556, 2,5W/M; 29230, 12W/M) em Elétricos e `1698` (25616 fenda, 25617 phillips) em Ferramentas. A descrição decide os 13 arquivos de hoje, todos certos. Sem palavra que diferencie, fica a primeira linha. O aviso de ambíguo aparece nos dois casos.
 - **`Nome Imagem` corrompida em 3 das 6 planilhas CSV** (001 Elétricos, 010 Portas e Janelas, 012 Impermeabilizantes): todas as linhas terminam na mesma descrição. O matching não depende mais dela, e a GUI avisa se ela for usada como novo nome. O conserto da fórmula é do dono, na planilha.
-- **Arquivos renomeados antes da 0.9.0 podem ter nome trocado**, se a tabela foi ordenada antes da ação (FIX-011). *[não verificado: nada no nome denuncia a troca; só olhando a imagem]*
 - **Ferramentas de medição limitadas**: `sonda_prod_imagens.py` e `inventario_golden.py` só leem um nível de subpasta e planilhas `.csv`. A medição da WO 0008 leu 1.171 das 1.179 imagens por script avulso; faltam as 8 de `SCHNEIDER`.
 - **Pesos não calibrados formalmente**: os pesos atuais (`PesosScore`) passam no golden set, mas não foram otimizados; valores são razoáveis, não ótimos.
 
 ## 📋 Backlog (curto prazo — itens acionáveis)
 - [ ] Prints para o README: a tabela depois de escanear, com um aviso âmbar visível, e a janela de confirmação.
-- [ ] `LICENSE`: o repositório é legível sem senha *[medido por instrumento]* e não tem licença. Perguntado ao dono duas vezes em 2026-12-25, sem resposta. A escolha é dele.
-- [ ] Arquivar `260918-inventario.csv`, `260918-1114-inventario.csv` e `260918-sonda.txt`, da pasta-pai: já absorvidos, esperam o «pode arquivar» do dono.
-- [ ] Aviso `⚠ ambíguo` também quando a descrição já decidiu: manter ou tirar (DEC-018). O dono não respondeu; hoje avisa sempre.
 - [ ] ROADMAP: a fase F2 aparece como «próxima», e o critério dela parece cumprido *[deduzido]*. Rever com o dono.
 - [ ] Desfazer não remove as subpastas vazias que a ação criou.
 - [ ] Fazer sonda e inventário lerem subpastas em qualquer nível e planilhas `.xls`.
 - [ ] Remover `test/planilha_referencia.csv`, órfã desde a 0.5.0 (nenhum código a lê).
 - [ ] Dois thresholds separados (exibição × seleção) na UI.
 - [ ] Tornar `PesosScore` editável/persistível na aba Configurações.
-- [ ] **Conferir com o dono o arquivo `EMBULED - EB80381 - ... APARECIDA`**: dois arquivos usam `EB80381`, mas no catálogo esse código é ESPERANCA e APARECIDA é `EB80383`. Provável erro no nome do arquivo *[deduzido]*.
+- [ ] **O dono olha duas imagens**: `HB - 28767 - P6486` diz 2 folhas e a foto parece ter 4; `KARINA - 29335 - 75014 … ONIX PINK` é bege na peça e rosa no ambiente *[visto pelo assistente, em miniatura]*.
+- [ ] Conferir as licenças das bibliotecas antes de distribuir o `.exe` a terceiros (DEC-020).
 - [ ] **Rebaselinar o "auto-match 80/80".** Aquele número era contra um export de 80 linhas que não existe mais; a referência de hoje tem 119. Enquanto não for remedido, não citar 80/80 como estado atual.
 - [ ] Ampliar o golden set com um caso de código de zero à esquerda cuja coluna de matching seja **puramente numérica** — o texto composto do harness sempre tem letras e não exercita o FIX-005.
 
@@ -61,4 +58,4 @@
 Contado desde 2026-12-22: erros que chegaram a um commit — por WO **0**, por bloco **0**; WOs seguidas paradas por conteúdo **0**. Um erro, ou duas paradas seguidas, suspende o método.
 
 ## 💬 Última conversa
-**2026-12-26 (fecho da Conversa 2, chat com a pasta vinculada):** da 0.5.0 à 0.13.1. Registros de 2026-12-25 publicados (`d4a428a`); `config.json` do `.exe` conferido; segunda circular do KCM no CEREBRO. Transferida para conversa nova, com `261226-HANDOFF-BRIEF.md` na pasta-pai. Primeira pergunta ao dono: a licença. Frente sugerida: usar o programa numa pasta real e trazer o que incomodar.
+**2026-12-26 (Conversa 3, chat com a pasta vinculada):** fecho anterior publicado (`1e8453e`). O dono respondeu às cinco perguntas: licença MIT (DEC-020), arquivos `260918-*` arquivados, aviso de ambíguo mantido, nome da EMBULED corrigido, e a troca de nomes do FIX-011 conferida em `Pisos` e `Portas e Janelas`, sem sinal de troca. Frente sugerida: usar o programa numa cópia de uma pasta real pequena e trazer o que incomodar.

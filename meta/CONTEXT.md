@@ -7,7 +7,7 @@
 ---
 
 ## Estrutura de Documentação (KCM v1.173.0)
-- **Raiz:** `CLAUDE.md` (guia raiz do Claude Code), `INSTRUCOES-DO-PROJETO.md` (fonte do painel do Projeto), `.claude/settings.json` (permissões), `.claude/skills/{apply-wo,wrap,sondar}/SKILL.md` (comandos do modo Code), `.gitignore`, `.flatdropignore`.
+- **Raiz:** `LICENSE` (MIT, DEC-020), `CLAUDE.md` (guia raiz do Claude Code), `INSTRUCOES-DO-PROJETO.md` (fonte do painel do Projeto), `.claude/settings.json` (permissões), `.claude/skills/{apply-wo,wrap,sondar}/SKILL.md` (comandos do modo Code), `.gitignore`, `.flatdropignore`.
 - **`meta/`:** `CEREBRO.md` (comportamento do assistente), `GUIA-DO-KIT.md` (referência do kit, lida quando o CEREBRO manda), `CONTEXT.md`, `STATUS.md`, `DECISIONS.md`, `CHANGELOG.md`, `IDEAS.md`, `ROADMAP.md`, `GLOSSARY.md`, `HISTORY.md`, `SPEC.md`, `LOG-TEMPLATE.md`, `README.md`, `workorders/_TEMPLATE.md`.
 - **Pasta-pai (fora do Git):** planilhas, `prod-imagens/`, relatórios, pacotes do kit e `zz notas-arquivadas/`.
 - **Modo:** Code ligado, ASU desligado, método C: o chat grava código e documentos; o Code confere e publica quando a WO se paga. Ver DEC-007 (migração) e DEC-011 (método C).

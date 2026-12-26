@@ -416,6 +416,7 @@ Custo: com «Col. novo nome» vazia, o arquivo recebe o texto montado, com a des
 - **Causa raiz:** `obter_selecionados`, a edição à mão e a marcação usavam o número da linha **visível** como índice da lista, que fica na ordem original. A ordenação continuava ativa no escaneamento seguinte.
 - **Solução:** o índice viaja no checkbox (`Qt.UserRole`) e `_item_da_linha` é o único caminho da linha ao arquivo.
 - **Desde quando:** primeiro commit (`72f38c5`, 2026-06-27) *[medido por instrumento]*. Arquivos renomeados antes da 0.9.0, com a tabela ordenada, podem estar trocados.
+- **Conferido em 2026-12-26:** `Pisos` e `Portas e Janelas` (255 arquivos), sem sinal de troca. Método e limites no log do dia.
 - **Lição:** achado por leitura, ao mexer na tabela para outra coisa. O golden set não alcança a janela, e o teste da janela não ordenava. Agora ordena.
 
 ---
@@ -518,7 +519,7 @@ No empate, ficava a primeira linha. Um dos 13 arquivos reais (`PR12118 … UNIDA
 
 ### Alternativas consideradas
 - **Só o maior score** — rejeitada: sem descrição no nome, `DELTA - 2504-A` viraria soleira (47,8 contra 41,5), só porque o texto dela é mais curto.
-- **Tirar o aviso quando a descrição decide** — não feita: o dono pediu o aviso para todo código repetido. Se incomodar, é o próximo passo.
+- **Tirar o aviso quando a descrição decide** — não feita: o dono pediu o aviso para todo código repetido. Se incomodar, é o próximo passo. *Perguntado em 2026-12-26: o dono mandou manter o aviso sempre.*
 
 ### Consequências
 - ⚠️ Palavra escrita errada não conta como palavra: `PHILIPS` não acha `PHILLIPS`, fica a primeira linha, com aviso.
@@ -568,3 +569,21 @@ O texto montado de `Iluminação.xls` é igual, nas 66 linhas, ao da referência
 - **Solução:** `--paths UTILITÁRIOS` no comando, e `pasta_do_programa()`, que usa a pasta do `.exe` quando `sys.frozen` existe.
 - **Prova:** executável gerado e aberto com um `config.json` ao lado, apontando para um `.xls`: leu, abriu a planilha e gravou. Antes do conserto, o arquivo ficava intocado. No Windows, abriu e lembrou a planilha *[relatado pelo dono]*, e o `config.json` está ao lado do `.exe` *[medido por instrumento, 2026-12-26]*.
 - **Lição:** o comando de build estava escrito em três documentos e ninguém o rodava. Comando documentado se testa.
+
+---
+
+## DEC-020 — Licença MIT
+**Data:** 2026-12-26 · **Status:** aceita (escolha do dono)
+
+### Contexto
+O repositório é público e não tinha licença: qualquer um lia, ninguém tinha permissão clara para usar.
+
+### Decisão
+Licença MIT, em `LICENSE`, com o crédito em nome de `joaolucas-nds`, o autor de todos os commits.
+
+### Alternativas consideradas
+- **Nenhuma licença** — rejeitada: serve a quem pensa em vender o programa.
+
+### Consequências
+- Qualquer um pode usar, copiar e vender, mantendo o crédito.
+- ⚠️ A MIT cobre só o código daqui. O `.exe` leva junto bibliotecas de terceiros, como o PySide6, com licenças próprias: conferir antes de distribuir o executável.
