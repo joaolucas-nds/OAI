@@ -32,7 +32,8 @@
 - **Transparência do match na tabela** — coluna "Por quê" (resumo por método + tooltip com os componentes do score, na célula e no Score), alerta âmbar de ambiguidade sem mexer no checkbox, e aba "Sem correspondência" agrupada por motivo com contagem (WO 0006, 2026-09-05). Ambiguidade provada de ponta a ponta desde a 0.11.0, no golden set e no teste da janela.
 
 ## 🔧 Em Progresso
-- _(nada em progresso)_
+- **Piloto do dono**: 14 cópias de `Pisos-antigo` e o `ROTEIRO.md`, em `teste-piloto\` na pasta-pai. Percurso rodado na janela sem monitor em 2026-12-26: 11 encontrados, 3 sem cadastro, desfazer completo *[medido por instrumento]*. Falta o uso no Windows.
+- **Caminho até o descanso** *[proposto pelo assistente]*: piloto; uma rodada com o que ele mostrar e as sobras pequenas do backlog; versão 1.0.0; descanso. As ideias da F3 e da F4 só voltam por necessidade do uso.
 
 ## ❌ Quebrado / Com Problema
 - **Coluna `Descrição` como matching na GUI é fraca** *[medido por instrumento, 2026-12-22]*: em Portas e Janelas, 82 de 140 arquivos ficam sem o match que deveriam ter e 1 casa com a linha errada (`1810.1` → `1810.2`), porque ela não traz o código em campo próprio. Com `Código Referência` ou `Nome Imagem`: 0 erros. **Usar o automático.**
@@ -58,4 +59,4 @@
 Contado desde 2026-12-22: erros que chegaram a um commit — por WO **0**, por bloco **0**; WOs seguidas paradas por conteúdo **0**. Um erro, ou duas paradas seguidas, suspende o método.
 
 ## 💬 Última conversa
-**2026-12-26 (Conversa 3, chat com a pasta vinculada):** fecho anterior publicado (`1e8453e`). O dono respondeu às cinco perguntas: licença MIT (DEC-020), arquivos `260918-*` arquivados, aviso de ambíguo mantido, nome da EMBULED corrigido, e a troca de nomes do FIX-011 conferida em `Pisos` e `Portas e Janelas`, sem sinal de troca. Frente sugerida: usar o programa numa cópia de uma pasta real pequena e trazer o que incomodar.
+**2026-12-26 (Conversa 3, chat com a pasta vinculada):** licença MIT e respostas do dono publicadas (`8ecb05c`). Piloto preparado, e feita a conta do que falta antes de descansar o projeto. Próximo: o dono segue o `ROTEIRO.md` e conta o que incomodou.

@@ -19,44 +19,20 @@ Desejo de marcar todos os arquivos de um produto com o código interno do sistem
 ### 2026-05 — Limpeza dos marcadores `* # +` na origem
 O usuário pretende remover os marcadores de descontinuado da planilha/arquivos mais tarde. Enquanto não remove, a ferramenta já os ignora (`limpar_valor_planilha`).
 
-### 2026-05 — Testes e exemplos para aprimorar acerto
-Reconhecimento de que o matching vai precisar de casos reais para calibrar. Vira base do golden set (ver ROADMAP F2).
-
-### 2026-05 — Tratamento rico de variações de piso
-Pisos têm imagem do produto + imagem de ambiente `(A)`, às vezes múltiplos ambientes, e `v2` tanto do piso quanto do ambiente, além de variação de face. A ferramenta precisa preservar e reescrever todas essas variações com liberdade. Parcialmente atendido pelo sistema de sufixos; combinações (ex: `(A)v2`) podem precisar de regra composta.
-
 ---
 
 ## 🤖 Ideias Ativas — Assistente
 ### 2026-05-31 — Scoring por TF-IDF + cosseno (evolução do fuzzy)
 Tokens como PISO, CX, RETIF, MT² aparecem em quase todas as linhas e não ajudam a distinguir; o modelo/medida (`32HDA60`, `70X70`) é que discrimina. TF-IDF dá peso baixo ao comum e alto ao raro; cosseno mede semelhança ignorando ordem. Mais robusto que qualquer scorer do RapidFuzz para catálogo. Registrado como evolução pós-v2 (o v2 usa score ponderado mais simples primeiro).
 
-### 2026-05-31 — Mostrar o "porquê" do match na tabela
-Exibir qual código/token casou e o score parcial de cada componente. Transparência ajuda o usuário a confiar (ou desconfiar) e a calibrar o threshold.
-
-### 2026-05-31 — Alerta de ambiguidade
-Quando duas linhas da planilha têm score muito próximo para o mesmo arquivo, acender sinal (a "luz amarela" que o usuário mencionou) e pedir decisão manual em vez de escolher silenciosamente. O sinal existe para semelhança (DEC-009) e para código repetido (DEC-017); escolher entre as candidatas na própria tabela ainda não.
-
 ### 2026-05-31 — Threshold de exibição ≠ threshold de seleção
 Mostrar matches fracos (para revisão) sem selecioná-los automaticamente. Dois controles separados.
-
-### 2026-05-31 — Golden set versionado
-Guardar pares (nome_arquivo → linha_esperada) num CSV de teste para medir % de acerto a cada mudança no motor. Permite evoluir sem regressão.
-
-### 2026-05-31 — Modularizar: motor de matching sem PySide6
-Separar `matching_engine.py` (puro Python, testável) de `gui.py`. Hoje tudo é um monólito de ~1400 linhas; isso bloqueia testes unitários do que mais importa.
 
 ### 2026-05-31 — Modo "encadear ações" numa passada
 UI para definir uma sequência (renomear → copiar p/ material → mover p/ marca) e executar de uma vez, com log de todos os destinos. Atende diretamente a ideia de duplicação controlada do usuário.
 
 ### 2026-05-31 — Normalização de sinônimos/abreviações
 Dicionário configurável: RETAN→RETANGULAR, BR→BRANCO, POL→POLIDO. Expandir abreviações antes do fuzzy aumenta o acerto sem inflar score.
-
-### 2026-05-31 (2ª sessão) — Medida como campo discriminante com penalidade
-Validado nos dados: 27 medidas distintas em 80 linhas. Medida divergente penaliza forte o score — separa produtos de mesma família e formato diferente. Implementado (DEC-005).
-
-### 2026-05-31 (2ª sessão) — Guarda de código ausente
-Código de referência claro sem par na planilha = produto não cadastrado → não casar. Decisão do usuário (DEC-006). Ideia derivada: na UI, aba/filtro "Código não cadastrado" separado de "sem correspondência" genérico.
 
 ### 2026-05-31 (2ª sessão) — Calibração formal de pesos (futuro)
 Os pesos de `PesosScore` passam no golden set mas não são ótimos. Com um golden set maior, dá para fazer busca em grade (grid search) ou otimização para achar os pesos que maximizam acerto. Vira possível tarefa quando o golden set crescer.
@@ -71,6 +47,12 @@ Padrões coletados: barra de ações contextual flutuante ao selecionar linhas (
 
 ## ✅ Concluídas
 > Ideia que virou realidade. Mantida aqui para histórico (com referência à versão/decisão).
+- **Testes e exemplos reais para calibrar o acerto** (ideia do dono) — golden set, desde a 0.4.0 (DEC-008, DEC-010).
+- **Variações de piso: ambiente `(A)`, `v2`, face e combinações como `(A)v2`** (ideia do dono) — detectadas e reescritas em ordem / ver DEC-004.
+- **Mostrar o "porquê" do match na tabela** — implementado em 0.4.4 (DEC-009).
+- **Alerta de ambiguidade (a "luz amarela" do dono)** — implementado para semelhança (DEC-009) e código repetido (DEC-017). Escolher entre as candidatas segue como ideia ativa.
+- **Medida como campo discriminante com penalidade** — implementado (DEC-005): 27 medidas distintas em 80 linhas.
+- **Guarda de código ausente** (decisão do dono) — implementada (DEC-006); o grupo "Código não cadastrado" aparece na aba «Sem correspondência» (DEC-009).
 - **Match hierárquico código→fuzzy** — implementado / ver DEC-001.
 - **Sufixos configuráveis e persistidos** — implementado em 0.3.x / ver DEC-004.
 - **Match por código bidirecional** — implementado em 0.3.1 / ver FIX-001.
@@ -88,7 +70,6 @@ Padrões coletados: barra de ações contextual flutuante ao selecionar linhas (
 - **Integrar `matching_engine.py` na GUI (motor v2 na interface)** — implementado em 0.4.3 (WO 0005): `main.py` importa o motor de `UTILITÁRIOS/`, sem `MotorMatching` embutido. Ver ROADMAP F2 e FIX-006 (consertou de quebra o `NameError` que a divisão da WO 0003 tinha deixado).
 
 ---
-
 
 ## 🛌 Adiadas
 > Ideia boa, fora de hora. Volta quando o contexto mudar — não é rejeição, é timing.
