@@ -566,5 +566,5 @@ O texto montado de `Iluminação.xls` é igual, nas 66 linhas, ao da referência
 - **Sintomas** *[medidos por instrumento, no Linux]*: gerado com o comando documentado, o executável parava em `No module named 'matching_engine'`. Gerado certo, ignorava o `config.json` ao lado dele.
 - **Causa raiz:** as duas vêm de contar com a pasta do código. (1) `UTILITÁRIOS/` entra no `sys.path` em tempo de execução, e o PyInstaller só vê os imports que consegue seguir antes. (2) `__file__`, no `--onefile`, fica numa pasta temporária recriada a cada abertura.
 - **Solução:** `--paths UTILITÁRIOS` no comando, e `pasta_do_programa()`, que usa a pasta do `.exe` quando `sys.frozen` existe.
-- **Prova:** executável gerado e aberto com um `config.json` ao lado, apontando para um `.xls`: leu, abriu a planilha e gravou. Antes do conserto, o arquivo ficava intocado. No Windows ainda não.
+- **Prova:** executável gerado e aberto com um `config.json` ao lado, apontando para um `.xls`: leu, abriu a planilha e gravou. Antes do conserto, o arquivo ficava intocado. No Windows, abriu *[relatado pelo dono]*; a gravação ainda não foi confirmada no disco.
 - **Lição:** o comando de build estava escrito em três documentos e ninguém o rodava. Comando documentado se testa.
