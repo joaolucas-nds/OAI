@@ -27,6 +27,7 @@
 - **Teste das ações** (`UTILITÁRIOS/test_actions.py`): 62 conferências com arquivos de verdade em pasta temporária, pelo conteúdo. Cobre as 5 ações, o desfazer e o caminho pela janela. Não cobre arquivo aberto em outro programa, pasta de rede nem mover entre discos.
 - **Tabela acompanha as ações**: depois de agir ou desfazer, «Nome original» e a dica com o caminho mostram o arquivo como está no disco. Marcações e nomes editados à mão ficam. Dá para encadear ações sem escanear de novo (DEC-016).
 - **Desfazer** devolve nome e pasta do último lote, conta o que voltou e diz o que não voltou. Cópias não são apagadas (FIX-012).
+- **Executável** (`dist\OrganizadorArquivos.exe`, gerado no Windows em 2026-12-25, 145 MB): abre e lembra a planilha *[relatado pelo dono]*; o `config.json` ao lado dele guarda a `SCHNEIDER.xls` *[medido por instrumento, 2026-12-26]* (FIX-014).
 - (Herdado da GUI, agora 0.4.4) carregamento CSV/XLSX/XLS, 5 ações, log+desfazer, sufixos configuráveis, persistência.
 - **Transparência do match na tabela** — coluna "Por quê" (resumo por método + tooltip com os componentes do score, na célula e no Score), alerta âmbar de ambiguidade sem mexer no checkbox, e aba "Sem correspondência" agrupada por motivo com contagem (WO 0006, 2026-09-05). Ambiguidade provada de ponta a ponta desde a 0.11.0, no golden set e no teste da janela.
 
@@ -38,15 +39,15 @@
 - **Código repetido no catálogo** *[medido por instrumento]*: `PR12118` (27351 caixa, 27385 unidade) e `2504-A` (27309 piso, 27371 soleira) em Pisos; `1404010809` (28556, 2,5W/M; 29230, 12W/M) em Elétricos e `1698` (25616 fenda, 25617 phillips) em Ferramentas. A descrição decide os 13 arquivos de hoje, todos certos. Sem palavra que diferencie, fica a primeira linha. O aviso de ambíguo aparece nos dois casos.
 - **`Nome Imagem` corrompida em 3 das 6 planilhas CSV** (001 Elétricos, 010 Portas e Janelas, 012 Impermeabilizantes): todas as linhas terminam na mesma descrição. O matching não depende mais dela, e a GUI avisa se ela for usada como novo nome. O conserto da fórmula é do dono, na planilha.
 - **Arquivos renomeados antes da 0.9.0 podem ter nome trocado**, se a tabela foi ordenada antes da ação (FIX-011). *[não verificado: nada no nome denuncia a troca; só olhando a imagem]*
-- **Preferências do `.exe` no Windows: relato e disco não batem.** O `.exe` gerado em 2026-12-25 (145 MB) abriu e lembrou a planilha *[relatado pelo dono]*. Mas não há `config.json` ao lado dele, nem em outro lugar da pasta do projeto *[medido por instrumento, 2026-12-25 19:59]*. Pode ter sido aberto de outra pasta. No Linux, lê e grava *[medido]*.
 - **Ferramentas de medição limitadas**: `sonda_prod_imagens.py` e `inventario_golden.py` só leem um nível de subpasta e planilhas `.csv`. A medição da WO 0008 leu 1.171 das 1.179 imagens por script avulso; faltam as 8 de `SCHNEIDER`.
 - **Pesos não calibrados formalmente**: os pesos atuais (`PesosScore`) passam no golden set, mas não foram otimizados; valores são razoáveis, não ótimos.
 
 ## 📋 Backlog (curto prazo — itens acionáveis)
-- [ ] Conferir o `config.json` do `.exe` no Windows: abrir pela `dist\`, carregar uma planilha, fechar e ver se o arquivo aparece.
-- [ ] Segunda circular do KCM de 2026-12-25 («ver no chat; comando só para o que depende da mão do dono»), na pasta-pai: substitui a que está no CEREBRO; o dono decide.
 - [ ] Prints para o README: a tabela depois de escanear, com um aviso âmbar visível, e a janela de confirmação.
-- [ ] `LICENSE`: o repositório é legível sem senha e não tem licença. A escolha é do dono.
+- [ ] `LICENSE`: o repositório é legível sem senha *[medido por instrumento]* e não tem licença. Perguntado ao dono duas vezes em 2026-12-25, sem resposta. A escolha é dele.
+- [ ] Arquivar `260918-inventario.csv`, `260918-1114-inventario.csv` e `260918-sonda.txt`, da pasta-pai: já absorvidos, esperam o «pode arquivar» do dono.
+- [ ] Aviso `⚠ ambíguo` também quando a descrição já decidiu: manter ou tirar (DEC-018). O dono não respondeu; hoje avisa sempre.
+- [ ] ROADMAP: a fase F2 aparece como «próxima», e o critério dela parece cumprido *[deduzido]*. Rever com o dono.
 - [ ] Desfazer não remove as subpastas vazias que a ação criou.
 - [ ] Fazer sonda e inventário lerem subpastas em qualquer nível e planilhas `.xls`.
 - [ ] Remover `test/planilha_referencia.csv`, órfã desde a 0.5.0 (nenhum código a lê).
@@ -60,4 +61,4 @@
 Contado desde 2026-12-22: erros que chegaram a um commit — por WO **0**, por bloco **0**; WOs seguidas paradas por conteúdo **0**. Um erro, ou duas paradas seguidas, suspende o método.
 
 ## 💬 Última conversa
-**2026-12-25 (Conversa 2, chat com a pasta vinculada):** 0.13.1 conferida (`a782914`, publicada pelo bloco). `.exe` gerado no Windows pelo dono; falta achar o `config.json` dele. Próxima frente sugerida: essa conferência e a segunda circular do KCM.
+**2026-12-26 (fecho da Conversa 2, chat com a pasta vinculada):** da 0.5.0 à 0.13.1. Registros de 2026-12-25 publicados (`d4a428a`); `config.json` do `.exe` conferido; segunda circular do KCM no CEREBRO. Transferida para conversa nova, com `261226-HANDOFF-BRIEF.md` na pasta-pai. Primeira pergunta ao dono: a licença. Frente sugerida: usar o programa numa pasta real e trazer o que incomodar.

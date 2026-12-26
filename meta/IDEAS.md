@@ -61,6 +61,12 @@ Código de referência claro sem par na planilha = produto não cadastrado → n
 ### 2026-05-31 (2ª sessão) — Calibração formal de pesos (futuro)
 Os pesos de `PesosScore` passam no golden set mas não são ótimos. Com um golden set maior, dá para fazer busca em grade (grid search) ou otimização para achar os pesos que maximizam acerto. Vira possível tarefa quando o golden set crescer.
 
+### 2026-12-22 — Escolher entre as candidatas na própria tabela
+Quando o código serve a duas linhas, deixar trocar a linha escolhida com um clique, em vez de corrigir o «Novo nome» à mão. A lista das outras linhas já existe (`Resultado.empatadas`, DEC-017).
+
+### 2026-12-22 — Avisar ambíguo só quando a descrição não decide
+Hoje avisa sempre que o código se repete, como o dono pediu (DEC-017). Se o aviso cansar, basta usar `Resultado.pela_descricao` (DEC-018).
+
 ### 2026-05-31 (2ª sessão) — UX de revisão (pesquisa)
 Padrões coletados: barra de ações contextual flutuante ao selecionar linhas (Jira/ClickUp), colunas-âncora fixas (pinned) ao rolar horizontalmente, edição inline com confirmação clara, feedback visual + undo para operações em massa. Aplicar quando reformar a GUI.
 
@@ -73,6 +79,8 @@ Padrões coletados: barra de ações contextual flutuante ao selecionar linhas (
 - **Match por código bidirecional** — implementado em 0.3.1 / ver FIX-001.
 - **Ignorar `* # +` da planilha** — implementado em 0.3.1.
 - **5 ações de arquivo com preview e log** — implementado / ver DEC-003.
+- **Teste das ações e do desfazer sobre arquivos de verdade** — implementado na 0.9.1 (`test_actions.py`, FIX-012).
+- **Abrir planilha `.xls`** — implementado na 0.13.0 (DEC-019).
 - **Modularizar: motor de matching sem PySide6** — implementado em 0.4.0 (`matching_engine.py`) / ROADMAP F2.
 - **Golden set versionado + harness** — implementado em 0.4.0 (`golden_set.csv`, `test_matching.py`) / ROADMAP F2.
 - **Score ponderado substituindo token_set_ratio** — implementado em 0.4.0 / ver DEC-002, DEC-005.
@@ -93,6 +101,7 @@ _(vazio)_
 > Desvios registrados do contrato KCM e sugestões para o kit evoluir.
 - **2026-09-03** — Migração v1.122.0 aplicada (ver DEC-007). Projeto vinha do layout flat pré-v1.90; migração limpa, sem conteúdo personalizado perdido.
 - **2026-12-22** — Fusão v1.122.0 → v1.173.0 (DEC-011). Para o kit: (1) o molde do DECISIONS ainda manda arquivar por ~700 linhas, enquanto o CEREBRO novo manda arquivar por evento; (2) as Instruções citam `SETUP.md` em duas linhas mesmo em projeto que não o usa; (3) o nome da pasta de arquivo é fixo no texto (`notas-arquivadas/`), e aqui ela se chama `zz notas-arquivadas/`.
+- **2026-12-26** — As duas circulares de 2026-12-25 sobre passo manual chegaram com um dia de uso entre elas, e a segunda desfez parte da primeira. Para o kit: circular que muda a entrega ao dono espera uso antes de sair para todos os projetos.
 - **2026-12-22** — Desvio nas Instruções: saiu a versão do kit do cabeçalho, porque os seis carimbos já respondem.
 
 ## 🚫 Descartadas

@@ -121,6 +121,7 @@ Compara a *base* do nome do arquivo (sem extensão, sem sufixo, normalizada) com
 13. **Confiar em golden set de um catálogo só** — 24/24 em Pisos conviveu com 16,4% de erro em Portas e Janelas. → Cada catálogo escreve código e medida de um jeito; mudança no motor se mede em todos (DEC-010).
 14. **Medir pasta contra o catálogo errado** — até a 0.5.0, a continência de código (FIX-008) fabricava matches com score 100 entre catálogos sem relação (arandela × extensor de cabo). → Contagem de matches não prova que a planilha é a certa.
 15. **Usar o número da linha da tabela como índice da lista** — a tabela se reordena ao clicar no cabeçalho, a lista não; cada arquivo recebia o nome de outro (FIX-011). → Sempre `_item_da_linha(row)`, que lê o índice guardado no checkbox.
+16. **Contar com a pasta do código dentro do `.exe`** — no `--onefile`, `__file__` é uma pasta temporária e o `sys.path` montado em tempo de execução não é visto no build (FIX-014). → Arquivo do usuário sai de `pasta_do_programa()`; módulo novo em `UTILITÁRIOS/` precisa do `--paths UTILITÁRIOS`; gere e abra o executável antes de dizer que funciona.
 
 ## 📁 Arquivos Críticos (não mexer sem contexto)
 - `UTILITÁRIOS/matching_engine.py` — coração do acerto. Leia «Como o MOTOR DE MATCHING funciona» + DEC-001/002/005/006 antes de tocar. Mudou? Rode `test_matching.py` antes de aceitar.
