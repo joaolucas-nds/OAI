@@ -40,8 +40,8 @@ SUFIXOS = [
     {"detectar": "(a)", "reescrever": "(Ambiente)"},
     {"detectar": "v2", "reescrever": "_v2"},
     {"detectar": "v3", "reescrever": "_v3"},
-    {"detectar": "face 2", "reescrever": "_face2"},
-    {"detectar": "face 3", "reescrever": "_face3"},
+    {"detectar": "face 2", "reescrever": "face 2"},
+    {"detectar": "face 3", "reescrever": "face 3"},
 ]
 
 saida: list[str] = []

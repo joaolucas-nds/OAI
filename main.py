@@ -82,13 +82,21 @@ CONFIG_PADRAO = {
         {"detectar": "(a)",       "reescrever": "(Ambiente)"},
         {"detectar": "v2",        "reescrever": "_v2"},
         {"detectar": "v3",        "reescrever": "_v3"},
-        {"detectar": "face 2",    "reescrever": "_face2"},
-        {"detectar": "face 3",    "reescrever": "_face3"},
-        {"detectar": "face2",     "reescrever": "_face2"},
-        {"detectar": "face3",     "reescrever": "_face3"},
+        {"detectar": "face 2",    "reescrever": "face 2"},
+        {"detectar": "face 3",    "reescrever": "face 3"},
+        {"detectar": "face2",     "reescrever": "face2"},
+        {"detectar": "face3",     "reescrever": "face3"},
         {"detectar": "(Ambiente)","reescrever": "(Ambiente)"},
     ],
+    # Sobe quando um valor de fábrica muda e o config.json antigo precisa acompanhar.
+    "versao_config": 2,
 }
+
+# Valores de fábrica até a 1.0.0, revogados pelo dono (DEC-023).
+SUFIXOS_REVOGADOS = {"face 2": "_face2", "face 3": "_face3", "face2": "_face2", "face3": "_face3"}
+
+# Arquivos que o Windows cria sozinho nas pastas; não são do usuário.
+ARQUIVOS_DO_SISTEMA = {"thumbs.db", "desktop.ini"}
 
 # Caracteres proibidos em nomes de arquivo no Windows
 CHARS_PROIBIDOS = r'\/:*?"<>|'
@@ -101,12 +109,29 @@ REGEX_SEM_DESCRICAO = re.compile(r'(?:^|\s)-$')
 # UTILITÁRIOS
 # ─────────────────────────────────────────────────────────────────────────────
 
+def _atualizar_config_antiga(dados: dict):
+    """
+    Troca os sufixos de fábrica revogados num config.json anterior à versão 2.
+
+    O programa grava a tabela inteira mesmo sem ninguém mexer nela, então o valor antigo
+    está no arquivo sem ter sido escolha do dono. Roda uma vez só: a versão gravada
+    protege quem escrever '_face2' por vontade própria depois.
+    """
+    if dados.get("versao_config", 1) >= 2:
+        return
+    for s in dados.get("sufixos", []):
+        if SUFIXOS_REVOGADOS.get(s["detectar"]) == s["reescrever"]:
+            s["reescrever"] = s["detectar"]
+    dados["versao_config"] = 2
+
+
 def carregar_config() -> dict:
     """Lê config.json ou retorna os valores padrão."""
     if CONFIG_FILE.exists():
         try:
             with open(CONFIG_FILE, encoding="utf-8") as f:
                 dados = json.load(f)
+            _atualizar_config_antiga(dados)
             # Mescla com padrão para garantir chaves novas
             cfg = deepcopy(CONFIG_PADRAO)
             cfg.update(dados)
@@ -227,10 +252,13 @@ class ThreadVarredura(QThread):
 
     def run(self):
         try:
-            arquivos = [
-                p for p in self.pasta_raiz.rglob("*")
-                if p.is_file() and not p.name.startswith(".")
-            ]
+            arquivos = []
+            for p in self.pasta_raiz.rglob("*"):
+                if self.isInterruptionRequested():   # a janela está fechando
+                    return
+                if (p.is_file() and not p.name.startswith(".")
+                        and p.name.lower() not in ARQUIVOS_DO_SISTEMA):
+                    arquivos.append(p)
             total = len(arquivos)
             if total == 0:
                 self.erro.emit("Nenhum arquivo encontrado na pasta selecionada.")
@@ -240,6 +268,8 @@ class ThreadVarredura(QThread):
             sem_match = []
 
             for i, arq in enumerate(arquivos):
+                if self.isInterruptionRequested():
+                    return
                 self.progresso.emit(int((i + 1) / total * 100))
 
                 res = self.motor.buscar(arq.name, self.threshold)
@@ -1424,7 +1454,30 @@ class JanelaPrincipal(QMainWindow):
             self.cfg["ultima_pasta"] = pasta
             salvar_config(self.cfg)
 
+    def _em_andamento(self) -> str:
+        """
+        O que está rodando agora: "ação", "varredura" ou "".
+
+        Trocar ou destruir uma QThread viva derruba o programa, e o log vai junto
+        (FIX-015). E uma varredura no meio de uma ação leria nomes pela metade.
+        """
+        for thread, nome in ((self.thread_acao, "ação"), (self.thread_varredura, "varredura")):
+            if thread is not None and thread.isRunning():
+                return nome
+        return ""
+
+    def _recusar_se_ocupado(self) -> bool:
+        """Avisa e devolve True se há uma ação ou varredura em andamento."""
+        rodando = self._em_andamento()
+        if rodando:
+            QMessageBox.information(
+                self, "Aguarde", f"Há uma {rodando} em andamento. Espere ela terminar.")
+        return bool(rodando)
+
     def _escanear(self):
+        if self._recusar_se_ocupado():
+            return
+
         if self.df is None:
             QMessageBox.warning(self, "Atenção", "Carregue uma planilha antes de escanear.")
             return
@@ -1471,6 +1524,11 @@ class JanelaPrincipal(QMainWindow):
             sufixos,
             PesosScore(),
         )
+
+        # Se a pasta nova não tiver arquivos, ou der erro, não podem sobrar linhas da
+        # anterior: uma ação ainda agiria sobre elas.
+        self.aba_correspondencias.popular_tabela([])
+        self.aba_sem_match.lista.clear()
 
         self.barra_varredura.setVisible(True)
         self.barra_varredura.setValue(0)
@@ -1533,8 +1591,8 @@ class JanelaPrincipal(QMainWindow):
 
     def _executar_acao(self, acao: str, pasta_base_destino: str):
         # A tabela só sabe onde os arquivos foram parar quando a ação termina.
-        if self.thread_acao is not None and self.thread_acao.isRunning():
-            QMessageBox.information(self, "Aguarde", "Há uma ação em andamento. Espere ela terminar.")
+        # E a varredura traria de volta os nomes de antes da ação.
+        if self._recusar_se_ocupado():
             return
 
         selecionados = self.aba_correspondencias.obter_selecionados()
@@ -1578,6 +1636,16 @@ class JanelaPrincipal(QMainWindow):
         self.cfg = nova_cfg
 
     def closeEvent(self, event):
+        """Não fecha no meio de uma ação; a varredura só lê, então é interrompida (FIX-015)."""
+        if self._em_andamento() == "ação":
+            QMessageBox.information(
+                self, "Aguarde",
+                "Há uma ação em andamento. Feche o programa quando ela terminar.")
+            event.ignore()
+            return
+        if self.thread_varredura is not None:
+            self.thread_varredura.requestInterruption()
+            self.thread_varredura.wait()
         salvar_config(self.cfg)
         event.accept()
 

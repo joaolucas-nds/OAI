@@ -73,7 +73,7 @@ UI responsiva. Custo: cuidado com acesso a widgets fora da thread principal (só
 ---
 
 ## DEC-004 — Sufixos de variação configuráveis e persistidos
-**Data:** 2026-05-31 · **Status:** aceita
+**Data:** 2026-05-31 · **Status:** aceita — emendada por DEC-023
 
 ### Contexto
 O usuário cria variações marcando o fim do nome: `(A)` para ambiente, `v2` para segunda imagem, `face 2`, etc. Esses marcadores não podem entrar no matching (viram ruído) nem ser perdidos. E o usuário quer liberdade de reescrevê-los (`(A)`→`(Ambiente)` ou `_ambiente`, conforme preferir).
@@ -618,23 +618,47 @@ O `test/planilha_referencia.csv`, retirado na 1.0.0, continua acessível nos com
 
 ---
 
+## DEC-023 — O sufixo sai como está escrito; `_face2` de fábrica revogado
+**Data:** 2026-12-29 · **Status:** aceita (escolha do dono; emenda a DEC-004)
+
+### Contexto
+`face 2` → `_face2` nunca foi decisão registrada: era só o valor de fábrica da tabela de sufixos, desde o começo. O FIX-016 tratava como defeito ele não funcionar. O dono discordou: `face 2` deve sair `face 2`, e quem quiser `_face2` escreve `_face2` no campo.
+
+### Decisão
+1. O programa escreve o que está em «Reescrever como», e nada além.
+2. De fábrica, `face 2`, `face 3`, `face2` e `face3` saem iguais ao que são. O dono citou os dois primeiros; os outros dois seguem a mesma regra *[estendido pelo assistente]*.
+3. O `config.json` ganha `versao_config`. Sem ela, os valores de fábrica revogados são trocados na abertura, uma vez só.
+
+### Alternativas consideradas
+- **Mudar só o valor de fábrica** — rejeitada: o programa grava a tabela inteira, então o `_face2` já estava no `config.json` do dono sem ele ter escolhido. Com o FIX-016 corrigido, passaria a sair `_face2`.
+- **Trocar `_face2` em toda abertura** — rejeitada: desfaria a escolha de quem o escrever de propósito.
+
+### Consequências
+- `v2` → `_v2` e `v3` → `_v3` ficam: funcionam desde o início e o dono não os citou. Pergunta aberta no STATUS.
+- Nenhum arquivo de `prod-imagens` tem `face` no nome *[medido por instrumento, 2026-12-29]*: nada já feito muda.
+
+---
+
 ## FIX-015 — O programa cai no segundo clique em «Escanear» e ao ser fechado durante uma ação
-**Data:** 2026-12-29 · **Status:** aberta
+**Data:** 2026-12-29 · **Status:** resolvida (1.0.1)
 
 - **Sintomas** *[medidos por instrumento, no Linux, sem monitor]*, os dois com `QThread: Destroyed while thread is still running` e saída 134:
   - (a) `_escanear()` chamado de novo com a primeira varredura rodando (1.500 arquivos): o programa morre. O log da sessão, que só vive na memória, vai junto, e com ele o desfazer.
   - (b) janela fechada com «Renomear» em andamento: o programa morre no meio do lote. Parte dos arquivos fica renomeada, sem registro e sem desfazer.
 - **Causa raiz:** `_escanear` troca `self.thread_varredura` sem ver se a anterior terminou, e o Python destrói a thread viva. `closeEvent` aceita o fechamento sem olhar `thread_acao` nem `thread_varredura`. O `_executar_acao` já se protege da segunda ação; faltou o mesmo nos outros dois.
-- **Correção prevista:** recusar a segunda varredura enquanto a primeira roda, ou desligar o botão; no `closeEvent`, recusar com aviso se há ação em andamento, e esperar a varredura. Conferir também escanear durante uma ação.
-- **Teste que falta:** os dois casos em `test_gui.py` e `test_actions.py`. A falha derruba o processo: rode cada caso em processo separado, ou confira a recusa sem deixar cair.
+- **Solução:** `_em_andamento()` diz se há ação ou varredura rodando. Escanear e agir recusam com aviso enquanto houver qualquer uma das duas; `closeEvent` recusa durante a ação e, durante a varredura, pede que ela pare e espera.
+- **Conferido** *[medido por instrumento, no Linux, sem monitor]*: com 1.500 arquivos, os cenários (a), (b) e fechar durante a varredura davam saída 134 na 1.0.0; na 1.0.1, terminam normalmente, com o lote inteiro no log.
+- **Testes:** `test_gui.py` («Varredura em andamento») e `test_actions.py` («Fechar e escanear durante uma ação»). Falham sem a correção.
 - **Não verificado:** o comportamento no Windows. O esperado é o mesmo, porque a regra é do Qt.
+- **Lição:** a proteção existia numa das três portas. Ao proteger uma thread, procurar todos os lugares que a trocam ou destroem.
 
 ---
 
-## FIX-016 — `face 2` e `face 3` não são reescritos
-**Data:** 2026-12-29 · **Status:** aberta
+## FIX-016 — Sufixo com espaço ignora o campo «Reescrever como»
+**Data:** 2026-12-29 · **Status:** resolvida (1.0.1)
 
 - **Sintoma** *[medido por instrumento]*: `… PISO face 2.webp` sai com `face 2` no fim, não `_face2`. `face2`, sem espaço, funciona.
 - **Causa raiz:** `separar_sufixos` junta os sufixos achados com espaço, e `reescrever_sufixo` os separa por espaço: `face 2` vira `face` e `2`, e nenhum dos dois está na configuração. Vale para qualquer sufixo com espaço que o dono cadastrar.
-- **Correção prevista:** passar os sufixos como lista entre as duas funções, ou casar o texto por inteiro. Mexe em `matching_engine.py`: golden set obrigatório.
-- **Por que nenhum teste pegou:** o golden set confere a linha escolhida, não o sufixo reescrito. O teste novo confere o nome final.
+- **Solução:** `_destacar_sufixos` acha as entradas da configuração, e as duas funções a usam: nada mais é separado por espaço. O valor que sai mudou com a DEC-023.
+- **Conferido** *[medido por instrumento]*: golden set 106 de 106; motor novo e antigo iguais em 402 nomes contra 7 planilhas (2.814 comparações, 196 com sufixo).
+- **Por que nenhum teste pegou:** o golden set confere a linha escolhida, não o sufixo reescrito. O teste novo, em `test_gui.py`, confere o nome final.

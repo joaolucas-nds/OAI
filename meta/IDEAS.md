@@ -38,10 +38,7 @@ Dicionário configurável: RETAN→RETANGULAR, BR→BRANCO, POL→POLIDO. Expand
 Os pesos de `PesosScore` passam no golden set mas não são ótimos. Com um golden set maior, dá para fazer busca em grade (grid search) ou otimização para achar os pesos que maximizam acerto. Vira possível tarefa quando o golden set crescer.
 
 ### 2026-12-29 — Guardar o log em disco
-Hoje o log some ao fechar, e com ele o desfazer: quem percebe um nome errado no dia seguinte não tem como voltar. Gravar cada lote ao lado do `.exe` e oferecer desfazer o último ao reabrir. Também limita o dano de uma queda no meio da ação (FIX-015). É a melhoria que mais protege os arquivos.
-
-### 2026-12-29 — Ignorar arquivos do sistema na varredura
-`Thumbs.db` e `desktop.ini` aparecem em «Sem correspondência». Pular os dois pelo nome. Escolher tipos de arquivo depende da resposta do dono sobre PDF.
+Hoje o log some ao fechar, e com ele o desfazer: quem percebe um nome errado no dia seguinte não tem como voltar. Gravar cada lote ao lado do `.exe` e oferecer desfazer o último ao reabrir. Também limita o dano de uma queda de energia no meio da ação. É a melhoria que mais protege os arquivos.
 
 ### 2026-12-22 — Escolher entre as candidatas na própria tabela
 Quando o código serve a duas linhas, deixar trocar a linha escolhida com um clique, em vez de corrigir o «Novo nome» à mão. A lista das outras linhas já existe (`Resultado.empatadas`, DEC-017).
@@ -53,6 +50,8 @@ Padrões coletados: barra de ações contextual flutuante ao selecionar linhas (
 
 ## ✅ Concluídas
 > Ideia que virou realidade. Mantida aqui para histórico (com referência à versão/decisão).
+- **O programa escreve o sufixo como está no campo, sem inventar `_`** (ideia do dono) — implementado na 1.0.1 (DEC-023).
+- **Ignorar `Thumbs.db` e `desktop.ini` na varredura** — implementado na 1.0.1. Escolher tipos de arquivo depende da resposta do dono sobre PDF.
 - **Testes e exemplos reais para calibrar o acerto** (ideia do dono) — golden set, desde a 0.4.0 (DEC-008, DEC-010).
 - **Variações de piso: ambiente `(A)`, `v2`, face e combinações como `(A)v2`** (ideia do dono) — detectadas e reescritas em ordem / ver DEC-004.
 - **Mostrar o "porquê" do match na tabela** — implementado em 0.4.4 (DEC-009).

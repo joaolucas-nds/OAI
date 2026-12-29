@@ -8,6 +8,18 @@ _(nada)_
 
 ---
 
+## [1.0.1] — 2026-12-29
+### Corrigido
+- **O programa não cai mais** com o segundo clique em «Escanear» nem ao ser fechado durante uma ação — FIX-015. Escanear e agir esperam um ao outro; a janela não fecha no meio de uma ação; fechar durante a varredura a interrompe.
+- Sufixo com espaço obedece ao campo «Reescrever como» — FIX-016.
+- A tabela é limpa ao começar uma varredura: pasta vazia não deixa mais as linhas da anterior.
+
+### Modificado
+- **`face 2`, `face 3`, `face2` e `face3` saem como estão escritos**, não mais como `_face2` e `_face3` — ver DEC-023. O `config.json` antigo é atualizado sozinho, uma vez.
+- `Thumbs.db` e `desktop.ini` não entram na varredura.
+
+---
+
 ## [1.0.0] — 2026-12-26
 Primeira versão dada como completa: o objetivo das fases F1 e F2 está cumprido (DEC-021).
 

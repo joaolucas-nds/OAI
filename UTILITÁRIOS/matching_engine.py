@@ -157,14 +157,15 @@ def tokens_significativos(texto_norm: str) -> set[str]:
 # SUFIXOS DE VARIAÇÃO
 # ─────────────────────────────────────────────────────────────────────────────
 
-def separar_sufixos(nome: str, sufixos_cfg: list[dict]) -> tuple[str, str]:
+def _destacar_sufixos(nome: str, sufixos_cfg: list[dict]) -> tuple[str, list[dict]]:
     """
-    Separa a base dos sufixos de variação configurados.
-    Suporta sufixos COMPOSTOS (ex: '(A)v2' detecta o mais longo primeiro).
-    Retorna (base, sufixo_original_concatenado).
+    Tira do fim do nome os sufixos configurados. Retorna (base, entradas achadas, em ordem).
+
+    Devolve as entradas, não o texto: um sufixo pode ter espaço ('face 2'), então
+    separar de novo por espaço não recupera quais eram (FIX-016).
     """
     nome = nome.strip()
-    sufixos_acumulados = []
+    achadas = []
 
     # Ordena do maior para o menor (detecta '(A)v2' antes de 'v2')
     ordenados = sorted(sufixos_cfg, key=lambda s: len(s["detectar"]), reverse=True)
@@ -180,28 +181,34 @@ def separar_sufixos(nome: str, sufixos_cfg: list[dict]) -> tuple[str, str]:
             padrao = re.compile(re.escape(det) + r'\s*$', re.IGNORECASE)
             m = padrao.search(nome)
             if m:
-                sufixos_acumulados.insert(0, det)
+                achadas.insert(0, entrada)
                 nome = nome[:m.start()].strip()
                 mudou = True
                 break
 
-    return nome, " ".join(sufixos_acumulados)
+    return nome, achadas
+
+
+def separar_sufixos(nome: str, sufixos_cfg: list[dict]) -> tuple[str, str]:
+    """
+    Separa a base dos sufixos de variação configurados.
+    Suporta sufixos COMPOSTOS (ex: '(A)v2' detecta o mais longo primeiro).
+    Retorna (base, sufixo_original_concatenado).
+    """
+    base, achadas = _destacar_sufixos(nome, sufixos_cfg)
+    return base, " ".join(e["detectar"].strip() for e in achadas)
 
 
 def reescrever_sufixo(sufixo_original: str, sufixos_cfg: list[dict]) -> str:
-    """Converte cada sufixo detectado para o formato configurado, preservando ordem."""
-    if not sufixo_original:
-        return ""
-    partes_reescritas = []
-    for parte in sufixo_original.split():
-        reescrito = parte
-        for entrada in sufixos_cfg:
-            if entrada["detectar"].strip().lower() == parte.strip().lower():
-                reescrito = entrada["reescrever"].strip()
-                break
-        if reescrito:
-            partes_reescritas.append(reescrito)
-    return " ".join(partes_reescritas).strip()
+    """
+    Troca cada sufixo detectado pelo que está em «reescrever», preservando a ordem.
+
+    Sai exatamente o que foi configurado, sem nada acrescentado (DEC-023). O que não
+    estiver na configuração fica como veio.
+    """
+    resto, achadas = _destacar_sufixos(sufixo_original, sufixos_cfg)
+    partes = [resto] + [e["reescrever"].strip() for e in achadas]
+    return " ".join(p for p in partes if p)
 
 
 # ─────────────────────────────────────────────────────────────────────────────

@@ -18,6 +18,7 @@ outro programa, pasta de rede, disco cheio e mover entre dois discos.
 import os
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -25,6 +26,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
 
 import main as app_main  # noqa: E402
+from PySide6.QtGui import QCloseEvent  # noqa: E402
 from PySide6.QtWidgets import QApplication, QDialog, QMessageBox  # noqa: E402
 
 falhas: list[str] = []
@@ -361,6 +363,44 @@ def testar_tabela_acompanha(app) -> None:
         j.thread_acao = real
 
 
+def testar_acao_em_andamento(app) -> None:
+    """Fechar ou escanear no meio de uma ação deixaria o lote sem registro (FIX-015)."""
+    c = Cenario("Fechar e escanear durante uma ação", {
+        "DR MADEIRAS - 191 - x.webp": "191", "HB - 5149 - y (A).webp": "5149"})
+    mover = app_main.shutil.move
+
+    def devagar(*a):
+        time.sleep(0.3)
+        return mover(*a)
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as cfg:
+        j = abrir_janela(app, c, cfg)
+        varredura = j.thread_varredura
+        app_main.shutil.move = devagar
+        try:
+            j.aba_correspondencias._disparar_acao("renomear")
+            mensagens.clear()
+            evento = QCloseEvent()
+            j.closeEvent(evento)
+            conferir("a janela não fecha", evento.isAccepted(), False)
+            conferir("e avisa", "em andamento" in "".join(mensagens), True)
+            mensagens.clear()
+            j._escanear()
+            conferir("escanear espera", j.thread_varredura is varredura, True)
+            conferir("e avisa também", "em andamento" in "".join(mensagens), True)
+            j.thread_acao.wait()
+            j.thread_varredura.wait()
+            app.processEvents()
+        finally:
+            app_main.shutil.move = mover
+        conferir("o lote termina e fica no log", [e["status"] for e in j.aba_log.entradas],
+                 ["sucesso", "sucesso"])
+        j.aba_log._desfazer()
+        conferir("e se desfaz", c.foto(), c.inicial)
+        evento = QCloseEvent()
+        j.closeEvent(evento)
+        conferir("depois disso a janela fecha", evento.isAccepted(), True)
+
+
 def testar_categoria_repetida() -> None:
     c = Cenario("Mover duas vezes por categoria, sem pasta base", {"a.webp": "A"})
     c.agir("mover", [("a.webp", "x.webp", "Porta")])
@@ -418,6 +458,7 @@ def main() -> int:
     testar_categoria_repetida()
     testar_pela_janela(app)
     testar_tabela_acompanha(app)
+    testar_acao_em_andamento(app)
 
     print(f"\n{'OK — tudo passou.' if not falhas else f'{len(falhas)} FALHA(S): ' + '; '.join(falhas)}\n")
     return 1 if falhas else 0

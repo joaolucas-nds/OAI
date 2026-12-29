@@ -17,6 +17,7 @@ import json
 import os
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -25,7 +26,8 @@ sys.path.insert(0, str(RAIZ))
 
 import main as app_main  # noqa: E402
 from PySide6.QtCore import Qt  # noqa: E402
-from PySide6.QtWidgets import QApplication, QMessageBox  # noqa: E402
+from PySide6.QtGui import QCloseEvent  # noqa: E402
+from PySide6.QtWidgets import QApplication, QDialog, QMessageBox  # noqa: E402
 
 ARQUIVOS = [
     "HB - 18500 - 5149 - PORTA POSTIGO 85X215X60 ALUM DIR BRANCA (A).webp",
@@ -62,15 +64,17 @@ def escanear(app, janela) -> dict:
 
 def main() -> int:
     app = QApplication([])
-    avisos, perguntas = [], []
+    avisos, perguntas, infos = [], [], []
     resposta = {"valor": QMessageBox.No}
     QMessageBox.warning = lambda *a: avisos.append(a[2])
     QMessageBox.critical = lambda *a: avisos.append(a[2])
+    QMessageBox.information = lambda *a: infos.append(a[2])
 
     def perguntar(*a):
         perguntas.append(a[2])
         return resposta["valor"]
     QMessageBox.question = perguntar
+    app_main.DialogConfirmacao.exec = lambda _s: QDialog.Rejected   # nenhuma ação roda aqui
 
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         tmp = Path(tmp)
@@ -278,6 +282,105 @@ def main() -> int:
         conferir("o zero à esquerda serve para achar e fica no nome", escanear(app, j),
                  {"ALMEIDA - 00611 - PISO.webp": "00611.webp"})
         j.cb_col_novo_nome.setCurrentText("(nenhuma)")
+        j.cfg["ultima_pasta"] = str(pasta)
+
+        print("\nSufixo sai como está em «Reescrever como» (FIX-016, DEC-023)")
+        faces = tmp / "faces"
+        faces.mkdir()
+        for fim in ("face 2", "FACE 3", "face2", "(A) face 2", "(A)v2"):
+            (faces / f"BRASIL - 12569 - PORTAL {fim}.webp").touch()
+        j._carregar_planilha(str(planilha))
+        j.cb_col_matching.setCurrentText(app_main.COL_AUTOMATICA)
+        j.cfg["ultima_pasta"] = str(faces)
+
+        def finais():
+            """{fim do nome original: fim do nome novo}"""
+            inicio = "BRASIL - 12569 - PORTAL TAUARI 15"
+            return {k.split("PORTAL ")[1][:-5]: v.removeprefix(inicio)[:-5].strip()
+                    for k, v in escanear(app, j).items()}
+        conferir("de fábrica, face sai como foi escrita", finais(), {
+            "face 2": "face 2", "FACE 3": "face 3", "face2": "face2",
+            "(A) face 2": "(Ambiente) face 2", "(A)v2": "(Ambiente) _v2"})
+        conferir("a coluna «Sufixo» mostra os dois, na ordem do arquivo",
+                 [tab.item(r, app_main.IDX_SUFIXO).text() for r in range(tab.rowCount())
+                  if "(A) face 2" in tab.item(r, 1).text()], ["(A) face 2"])
+        fabrica = j.cfg["sufixos"]
+        j.cfg["sufixos"] = [{"detectar": "face 2", "reescrever": "_face2"},
+                            {"detectar": "face 3", "reescrever": "lado três"},
+                            {"detectar": "face2", "reescrever": ""},
+                            {"detectar": "(A)", "reescrever": "(Ambiente)"},
+                            {"detectar": "v2", "reescrever": "_v2"}]
+        conferir("e o que o dono escrever é o que sai, com espaço ou sem", finais(), {
+            "face 2": "_face2", "FACE 3": "lado três", "face2": "",
+            "(A) face 2": "(Ambiente) _face2", "(A)v2": "(Ambiente) _v2"})
+        j.cfg["sufixos"] = fabrica
+
+        print("\nconfig.json gravado antes da 1.0.1 (DEC-023)")
+
+        def config_lida(sufixos, **extra):
+            """{detectar: reescrever} que o programa usa ao abrir com este config.json."""
+            app_main.CONFIG_FILE.write_text(json.dumps({"sufixos": sufixos, **extra}), encoding="utf-8")
+            return {s["detectar"]: s["reescrever"] for s in app_main.carregar_config()["sufixos"]}
+        antigo = [{"detectar": "face 2", "reescrever": "_face2"},
+                  {"detectar": "face 3", "reescrever": "_lado3"},
+                  {"detectar": "face3", "reescrever": "_face3"},
+                  {"detectar": "v2", "reescrever": "_v2"}]
+        conferir("troca só o que era de fábrica", config_lida(antigo),
+                 {"face 2": "face 2", "face 3": "_lado3", "face3": "face3", "v2": "_v2"})
+        gravado = app_main.carregar_config()
+        gravado["sufixos"][0]["reescrever"] = "_face2"   # agora é escolha do dono
+        app_main.salvar_config(gravado)
+        conferir("e «_face2» escrito depois disso fica",
+                 app_main.carregar_config()["sufixos"][0]["reescrever"], "_face2")
+        app_main.CONFIG_FILE.unlink()
+
+        print("\nPasta sem arquivos, e arquivos do Windows")
+        sistema = tmp / "sistema"
+        sistema.mkdir()
+        for nome in ("Thumbs.db", "desktop.ini", ARQUIVOS[2]):
+            (sistema / nome).touch()
+        j.cfg["ultima_pasta"] = str(sistema)
+        conferir("Thumbs.db e desktop.ini não entram", list(escanear(app, j)), [ARQUIVOS[2]])
+        conferir("nem em «Sem correspondência»",
+                 "humbs" in j.aba_sem_match.lista.toPlainText(), False)
+        vazia = tmp / "vazia"
+        vazia.mkdir()
+        j.cfg["ultima_pasta"] = str(vazia)
+        avisos.clear()
+        conferir("pasta vazia limpa a tabela anterior", escanear(app, j), {})
+        conferir("e não sobra nada para agir", aba.obter_selecionados(), [])
+        conferir("com aviso", avisos, ["Nenhum arquivo encontrado na pasta selecionada."])
+        avisos.clear()
+
+        print("\nVarredura em andamento (FIX-015)")
+        j.cfg["ultima_pasta"] = str(faces)
+        buscar = app_main.MotorMatching.buscar
+
+        def devagar(*a):
+            time.sleep(0.15)
+            return buscar(*a)
+        app_main.MotorMatching.buscar = devagar
+        j._escanear()
+        primeira = j.thread_varredura   # a referência evita a queda se a recusa falhar
+        infos.clear()
+        j._escanear()
+        conferir("o segundo clique não troca a varredura", j.thread_varredura is primeira, True)
+        conferir("e avisa", "em andamento" in "".join(infos), True)
+        infos.clear()
+        j.aba_correspondencias._disparar_acao("renomear")
+        conferir("ação também espera", "em andamento" in "".join(infos), True)
+        primeira.wait()
+        app.processEvents()
+        conferir("a primeira termina inteira", tab.rowCount(), 5)
+        j._escanear()
+        ultima, evento = j.thread_varredura, QCloseEvent()
+        inicio = time.monotonic()
+        j.closeEvent(evento)
+        conferir("fechar durante a varredura: aceita, com a thread parada",
+                 (evento.isAccepted(), ultima.isRunning()), (True, False))
+        conferir("sem esperar a pasta inteira", time.monotonic() - inicio < 0.5, True)
+        ultima.wait()
+        app_main.MotorMatching.buscar = buscar
         j.cfg["ultima_pasta"] = str(pasta)
 
         print("\nEscolha manual e planilha sem as colunas")
