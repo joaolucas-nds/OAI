@@ -36,7 +36,7 @@ python main.py
 | Renomear + Copiar | Renomeia o original e copia para o destino |
 | Renomear + Mover | Move para o destino já com o novo nome |
 
-Se o nome já existir, o arquivo ganha `_01`, `_02`; nenhum é sobrescrito. A aba **Log** guarda o que foi feito, exporta para Excel e desfaz a última operação. Desfazer não apaga cópias, e o log some ao fechar o programa.
+Se o nome já existir, o arquivo ganha `_01`, `_02`; nenhum é sobrescrito. A aba **Log** guarda o que foi feito, exporta para Excel e desfaz a última operação. Desfazer remove as pastas que a ação criou, se ficarem vazias, mas não apaga cópias. O log some ao fechar o programa.
 
 ## A planilha
 

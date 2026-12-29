@@ -4,8 +4,22 @@
 > **Cresce**: entradas novas no topo. Registra só o que foi de fato concluído/entregue.
 
 ## [Não lançado]
+_(nada)_
+
+---
+
+## [1.0.0] — 2026-12-26
+Primeira versão dada como completa: o objetivo das fases F1 e F2 está cumprido (DEC-021).
+
 ### Adicionado
 - `LICENSE`: licença MIT — ver DEC-020.
+- Testes: pastas ao desfazer (8 conferências) e coluna só de números escolhida à mão (FIX-005).
+
+### Corrigido
+- Desfazer remove as pastas que a ação criou, se ficarem vazias. Pasta que já existia, ou que tem algo dentro, fica.
+
+### Removido
+- `test/planilha_referencia.csv`, sem uso desde a 0.5.0.
 
 ---
 

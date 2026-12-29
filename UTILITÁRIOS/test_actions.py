@@ -59,6 +59,11 @@ class Cenario:
         return {p.relative_to(self.raiz).as_posix(): p.read_text(encoding="utf-8")
                 for p in sorted(self.raiz.rglob("*")) if p.is_file()}
 
+    def pastas(self) -> list[str]:
+        """Subpastas que existem agora, vazias ou não: a foto só vê arquivos."""
+        return sorted(p.relative_to(self.raiz).as_posix()
+                      for p in self.raiz.rglob("*") if p.is_dir())
+
     def agir(self, acao: str, itens: list[tuple], base: str = "") -> list[str]:
         """itens: (arquivo, novo nome[, categoria]). Devolve a 1ª palavra de cada status."""
         dados = [{
@@ -223,6 +228,41 @@ def testar_desfazer() -> None:
     conferir("o primeiro lote fica", c.foto(), {"A1.webp": "A", "b.webp": "B"})
 
 
+def testar_desfazer_pastas() -> None:
+    """Desfazer leva junto a pasta que a ação criou, e só ela, e só se ficou vazia."""
+    c = Cenario("Desfazer remove as pastas que a ação criou", {"a.webp": "A", "b.webp": "B"})
+    c.agir("renomear_mover", [("a.webp", "X.webp", "Porta"), ("b.webp", "Y.webp", "Piso")], "dest/novo")
+    conferir("a ação cria as pastas", c.pastas(), ["dest", "dest/novo", "dest/novo/Piso", "dest/novo/Porta"])
+    c.desfazer()
+    conferir("e desfazer remove todas, de dentro para fora", c.pastas(), [])
+    conferir("com os arquivos de volta", c.foto(), c.inicial)
+
+    c = Cenario("Pasta que já existia vazia", {"a.webp": "A"})
+    (c.raiz / "dest" / "Porta").mkdir(parents=True)
+    c.agir("mover", [("a.webp", "x.webp", "Porta")], "dest")
+    c.desfazer()
+    conferir("fica", c.pastas(), ["dest", "dest/Porta"])
+
+    c = Cenario("Pasta criada que recebeu outro arquivo", {"a.webp": "A"})
+    c.agir("mover", [("a.webp", "x.webp", "Porta")], "dest")
+    (c.raiz / "dest" / "Porta" / "meu.txt").write_text("meu", encoding="utf-8")
+    msg = c.desfazer()
+    conferir("fica, com o arquivo dentro", c.foto(), {"a.webp": "A", "dest/Porta/meu.txt": "meu"})
+    conferir("e o desfazer não acusa erro", msg, "1 arquivo(s) revertido(s).")
+
+    c = Cenario("Pasta criada com cópias dentro", {"a.webp": "A"})
+    c.agir("renomear_copiar", [("a.webp", "X.webp", "Porta")], "dest")
+    c.desfazer()
+    conferir("fica, porque cópia não se apaga", c.foto(), {"a.webp": "A", "dest/Porta/X.webp": "A"})
+
+    c = Cenario("Pasta criada num lote anterior", {"a.webp": "A", "b.webp": "B"})
+    c.agir("mover", [("a.webp", "x.webp", "Porta")], "dest")
+    (c.raiz / "dest" / "Porta" / "a.webp").rename(c.raiz / "a.webp")   # o dono tirou à mão
+    c.agir("mover", [("b.webp", "y.webp", "Porta")], "dest")
+    c.desfazer()
+    conferir("não é do último lote: fica", c.pastas(), ["dest", "dest/Porta"])
+
+
 def abrir_janela(app, c: Cenario, cfg: str):
     """Janela com a planilha de portas e a pasta do cenário já escaneada."""
     app_main.CONFIG_FILE = Path(cfg) / "config.json"
@@ -374,6 +414,7 @@ def main() -> int:
     testar_compostas()
     testar_falhas()
     testar_desfazer()
+    testar_desfazer_pastas()
     testar_categoria_repetida()
     testar_pela_janela(app)
     testar_tabela_acompanha(app)

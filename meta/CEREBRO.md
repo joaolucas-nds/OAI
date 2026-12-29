@@ -67,7 +67,7 @@
 
 Comece vazia e escreva quando doer duas vezes: técnica que você precisou explicar de novo é candidata. Formato livre — uma linha por item, com o nome do lugar onde ela vale. Se um item virar regra geral do projeto, promova-o para o corpo do CEREBRO e deixe aqui só o caso particular.
 
-- **Git lido pela VM do chat:** use `GIT_OPTIONAL_LOCKS=0 git -c core.autocrlf=true ...`. Sem o `autocrlf`, `README.md`, `main.py` e `test/planilha_referencia.csv` podem aparecer modificados só pelo fim de linha.
+- **Git lido pela VM do chat:** use `GIT_OPTIONAL_LOCKS=0 git -c core.autocrlf=true ...`. Sem o `autocrlf`, `main.py` pode aparecer modificado só pelo fim de linha.
 - **Dependência Python na VM do chat:** instale em `/tmp` (`TMPDIR=/tmp pip install --no-cache-dir --target /tmp/oai-deps rapidfuzz`) e rode com `PYTHONPATH=/tmp/oai-deps`. O disco da casa da VM pode estar cheio; a instalação sai truncada e o `import` morre com `Bus error`, que parece defeito do teste e não é *[medido em 2026-12-22]*.
 - **O teste não roda com cano** (`| tail`): o código de saída passa a ser o do outro comando.
 - **Entrega ao dono — chat primeiro, comando por último** *(segunda circular do KCM de 2026-12-25, aplicada a pedido do dono)*:

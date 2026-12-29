@@ -11,7 +11,7 @@
 **Critério de conclusão:** versão que organiza uma pasta real de ponta a ponta sem travar.
 - Entregue: motor hierárquico, GUI em abas, 5 ações, log+desfazer, sufixos configuráveis, persistência. Bugs de código/layout corrigidos (0.3.1).
 
-## 🟡 F2 — Motor de matching v2 (confiável e testável) *(próxima)*
+## 🟢 F2 — Motor de matching v2 (confiável e testável) *(concluída em 2026-12-26, DEC-021)*
 **Objetivo:** acabar com a inflação de score e tornar o acerto medível e confiável.
 **Critério de conclusão:** golden set rodando com % de acerto reportado; nota alta passa a significar semelhança real; zero regressão vs. casos já corretos.
 - [x] Separar `matching_engine` (puro Python, sem PySide6) da GUI. *(0.4.0)*
@@ -23,16 +23,15 @@
 - [x] Golden set estratificado: 60 casos, três referências, portão por status. *(0.5.0, DEC-010)*
 - [x] Corrigir FIX-007 a FIX-010 e zerar os pendentes. *(0.6.0, WO 0008, DEC-012)*
 - [x] Medir o motor nas imagens ainda não vistas. *(0.6.0: 1.171 de 1.179; faltam as 8 de `SCHNEIDER`)*
-- [ ] Dois thresholds separados: exibição × seleção.
-- [ ] Tornar `PesosScore` editável e persistível na aba Configurações.
 
 ## 🔵 F3 — Configuração avançada e usabilidade *(futuro, sem data)*
 **Objetivo:** mais liberdade e praticidade sem virar bagunça.
 - Dicionário de sinônimos/abreviações configurável (RETAN→RETANGULAR…).
 - Modo "encadear ações" numa passada (renomear→copiar→mover) atendendo duplicação controlada.
-- Alerta visual de ambiguidade (dois matches próximos → decisão manual).
+- Escolher entre as linhas candidatas na própria tabela. O alerta visual já existe (DEC-009, DEC-017).
+- Dois thresholds separados: exibição × seleção. *(veio da F2)*
+- `PesosScore` editável e persistível na aba Configurações. *(veio da F2)*
 - Perfis de configuração salvos por tipo de planilha (pisos, louças…).
-- Regras compostas de sufixo (ex: `(A)v2`).
 
 ## 🔵 F4 — Robustez e escala *(futuro, sem data)*
 **Objetivo:** aguentar volume grande e múltiplas planilhas com confiança.

@@ -333,6 +333,7 @@ class ThreadAcao(QThread):
         self.itens = itens
         self.acao = acao
         self.pasta_base_destino = Path(pasta_base_destino) if pasta_base_destino else None
+        self._criadas: list[Path] = []   # pastas que a ação criou para o arquivo atual
 
     def _pasta_final(self, origem: Path, categoria: str) -> Path:
         """
@@ -371,6 +372,7 @@ class ThreadAcao(QThread):
             raise ValueError("novo nome vazio")
 
         pasta = self._pasta_final(origem, categoria)
+        self._criadas = [p for p in (pasta, *pasta.parents) if not p.exists()]
         pasta.mkdir(parents=True, exist_ok=True)
         mesma_pasta = pasta.resolve() == origem.parent.resolve()
 
@@ -417,6 +419,7 @@ class ThreadAcao(QThread):
             "acao": self.acao,
             "status": status,
             "reverter": reverter,
+            "pastas_criadas": self._criadas,
         }
 
     def run(self):
@@ -426,6 +429,7 @@ class ThreadAcao(QThread):
         for i, item in enumerate(self.itens):
             self.progresso.emit(int((i + 1) / total * 100))
             origem = Path(item["caminho_original"])
+            self._criadas = []
             try:
                 registro = self._executar(origem, item["novo_nome"], item.get("pasta_destino", ""))
                 if registro["status"] == "sucesso":
@@ -1011,6 +1015,7 @@ class AbaLog(QWidget):
             entrada["status"] = "desfeito"
             self.tabela.item(i, 5).setText("desfeito")   # tabela não ordenável: linha = índice
 
+        self._remover_pastas_vazias(inicio)
         self.desfeito.emit(voltaram)
         resumo = f"{len(voltaram)} arquivo(s) revertido(s)."
         if erros:
@@ -1020,6 +1025,20 @@ class AbaLog(QWidget):
                 f"{resumo}\n{len(erros)} não voltaram:\n" + "\n".join(erros[:10]) + resto)
         else:
             QMessageBox.information(self, "Desfazer", resumo)
+
+    def _remover_pastas_vazias(self, inicio: int):
+        """
+        Remove as pastas que o lote criou e que ficaram vazias.
+
+        Só as que o programa criou: pasta vazia que já existia é de quem a fez. O rmdir
+        recusa pasta com qualquer coisa dentro, então cópia e arquivo alheio ficam.
+        """
+        criadas = {p for e in self.entradas[inicio:] for p in e.get("pastas_criadas", ())}
+        for pasta in sorted(criadas, key=lambda p: len(p.parts), reverse=True):
+            try:
+                pasta.rmdir()
+            except OSError:
+                pass   # não está vazia, já saiu ou está aberta em outro programa
 
     def _exportar(self):
         if not self.entradas:

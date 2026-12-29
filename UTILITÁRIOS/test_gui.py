@@ -265,6 +265,21 @@ def main() -> int:
         del sys.frozen
         sys.executable = python_real
 
+        print("\nColuna só de números, escolhida à mão (FIX-005)")
+        numerica = tmp / "numerica.csv"
+        numerica.write_text("Cod,Outro\n00611,1\n12345,2\n", encoding="utf-8")
+        so_numeros = tmp / "so_numeros"
+        so_numeros.mkdir()
+        (so_numeros / "ALMEIDA - 00611 - PISO.webp").touch()
+        j._carregar_planilha(str(numerica))
+        j.cb_col_matching.setCurrentText("Cod")
+        j.cb_col_novo_nome.setCurrentText("Cod")
+        j.cfg["ultima_pasta"] = str(so_numeros)
+        conferir("o zero à esquerda serve para achar e fica no nome", escanear(app, j),
+                 {"ALMEIDA - 00611 - PISO.webp": "00611.webp"})
+        j.cb_col_novo_nome.setCurrentText("(nenhuma)")
+        j.cfg["ultima_pasta"] = str(pasta)
+
         print("\nEscolha manual e planilha sem as colunas")
         j._carregar_planilha(str(planilha))
         j.cb_col_matching.setCurrentText("Código Referência")

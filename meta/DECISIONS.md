@@ -587,3 +587,23 @@ Licença MIT, em `LICENSE`, com o crédito em nome de `joaolucas-nds`, o autor d
 ### Consequências
 - Qualquer um pode usar, copiar e vender, mantendo o crédito.
 - ⚠️ A MIT cobre só o código daqui. O `.exe` leva junto bibliotecas de terceiros, como o PySide6, com licenças próprias: conferir antes de distribuir o executável.
+
+---
+
+## DEC-021 — F2 concluída, versão 1.0.0 e descanso do projeto
+**Data:** 2026-12-26 · **Status:** aceita (pedido do dono: «Pode fechar a fase 2, fazer a rodada final e preparar a 1.0.0»)
+
+### Contexto
+O critério da F2 está cumprido: golden set com 106 de 106, nota alta com semelhança real, nenhuma regressão. Restavam dois itens de ajuste fino, sem pedido do uso.
+
+### Decisão
+1. F2 concluída. «Dois thresholds» e «`PesosScore` editável» passam para a F3.
+2. A versão 1.0.0 marca o programa completo para o uso previsto.
+3. Depois dela, o projeto descansa. Volta por defeito, planilha nova que case errado, ou incômodo no uso; não para esvaziar a lista de ideias.
+
+### Alternativas consideradas
+- **Fazer a F3 antes** — rejeitada: são melhorias que ninguém pediu no uso.
+- **Esperar o piloto para dar o 1.0.0** — não seguida: o dono pediu a versão. O que o piloto mostrar vira 1.0.1.
+
+### Consequências
+- ⚠️ O dono disse que fez o piloto *[relatado pelo dono]*, mas o disco não tinha rastro dele às 11:57: `destino` vazia e `config.json` do `.exe` sem mudança desde 02:52 *[medido por instrumento]*. O uso no Windows segue sem confirmação.

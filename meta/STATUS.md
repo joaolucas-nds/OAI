@@ -7,7 +7,7 @@
 ---
 
 ## Versão Atual
-**[0.13.1]** — 2026-12-25 — O executável abre e guarda as preferências (FIX-014). Versão anterior [0.13.0] (planilha `.xls`, DEC-019) no CHANGELOG.
+**[1.0.0]** — 2026-12-26 — Desfazer remove as pastas que criou; F2 concluída (DEC-021). Versão anterior [0.13.1] no CHANGELOG. O `.exe` em `dist\` ainda é o da 0.13.1 até o dono gerar o novo.
 
 ## ✅ Funcionando
 - **GUI usa o motor v2** — `main.py` importa `matching_engine.py` e `spreadsheet_loader.py` de `UTILITÁRIOS/`; nada de motor embutido restando (WO 0005, 2026-09-05).
@@ -24,16 +24,15 @@
 - **Aviso de coluna corrompida** na GUI, com «Não» por padrão: dispara em 001, 010 e 012, e não em 007 e 011 *[medido por instrumento]*.
 - **Linha sem descrição na coluna do novo nome**: usa o texto montado; se a planilha não tem descrição nenhuma, mantém o nome do arquivo. Célula âmbar, `⚠` em «Por quê» e contagem na barra de status (DEC-015).
 - **Teste da janela** (`UTILITÁRIOS/test_gui.py`), sem monitor, saída 0/1. Cobre também a tabela ordenada. Não cobre a aparência.
-- **Teste das ações** (`UTILITÁRIOS/test_actions.py`): 62 conferências com arquivos de verdade em pasta temporária, pelo conteúdo. Cobre as 5 ações, o desfazer e o caminho pela janela. Não cobre arquivo aberto em outro programa, pasta de rede nem mover entre discos.
+- **Teste das ações** (`UTILITÁRIOS/test_actions.py`): 70 conferências com arquivos de verdade em pasta temporária, pelo conteúdo. Cobre as 5 ações, o desfazer e o caminho pela janela. Não cobre arquivo aberto em outro programa, pasta de rede nem mover entre discos.
 - **Tabela acompanha as ações**: depois de agir ou desfazer, «Nome original» e a dica com o caminho mostram o arquivo como está no disco. Marcações e nomes editados à mão ficam. Dá para encadear ações sem escanear de novo (DEC-016).
-- **Desfazer** devolve nome e pasta do último lote, conta o que voltou e diz o que não voltou. Cópias não são apagadas (FIX-012).
+- **Desfazer** devolve nome e pasta do último lote, conta o que voltou e diz o que não voltou. Remove as pastas que a ação criou, se ficaram vazias. Cópias não são apagadas (FIX-012).
 - **Executável** (`dist\OrganizadorArquivos.exe`, gerado no Windows em 2026-12-25, 145 MB): abre e lembra a planilha *[relatado pelo dono]*; o `config.json` ao lado dele guarda a `SCHNEIDER.xls` *[medido por instrumento, 2026-12-26]* (FIX-014).
 - (Herdado da GUI, agora 0.4.4) carregamento CSV/XLSX/XLS, 5 ações, log+desfazer, sufixos configuráveis, persistência.
 - **Transparência do match na tabela** — coluna "Por quê" (resumo por método + tooltip com os componentes do score, na célula e no Score), alerta âmbar de ambiguidade sem mexer no checkbox, e aba "Sem correspondência" agrupada por motivo com contagem (WO 0006, 2026-09-05). Ambiguidade provada de ponta a ponta desde a 0.11.0, no golden set e no teste da janela.
 
 ## 🔧 Em Progresso
-- **Piloto do dono**: 14 cópias de `Pisos-antigo` e o `ROTEIRO.md`, em `teste-piloto\` na pasta-pai. Percurso rodado na janela sem monitor em 2026-12-26: 11 encontrados, 3 sem cadastro, desfazer completo *[medido por instrumento]*. Falta o uso no Windows.
-- **Caminho até o descanso** *[proposto pelo assistente]*: piloto; uma rodada com o que ele mostrar e as sobras pequenas do backlog; versão 1.0.0; descanso. As ideias da F3 e da F4 só voltam por necessidade do uso.
+- **Falta para o descanso** (DEC-021): o dono gerar o `.exe` da 1.0.0 e usá-lo com o `ROTEIRO.md`, em `teste-piloto\` na pasta-pai. O que incomodar vira 1.0.1.
 
 ## ❌ Quebrado / Com Problema
 - **Coluna `Descrição` como matching na GUI é fraca** *[medido por instrumento, 2026-12-22]*: em Portas e Janelas, 82 de 140 arquivos ficam sem o match que deveriam ter e 1 casa com a linha errada (`1810.1` → `1810.2`), porque ela não traz o código em campo próprio. Com `Código Referência` ou `Nome Imagem`: 0 erros. **Usar o automático.**
@@ -44,19 +43,12 @@
 
 ## 📋 Backlog (curto prazo — itens acionáveis)
 - [ ] Prints para o README: a tabela depois de escanear, com um aviso âmbar visível, e a janela de confirmação.
-- [ ] ROADMAP: a fase F2 aparece como «próxima», e o critério dela parece cumprido *[deduzido]*. Rever com o dono.
-- [ ] Desfazer não remove as subpastas vazias que a ação criou.
-- [ ] Fazer sonda e inventário lerem subpastas em qualquer nível e planilhas `.xls`.
-- [ ] Remover `test/planilha_referencia.csv`, órfã desde a 0.5.0 (nenhum código a lê).
-- [ ] Dois thresholds separados (exibição × seleção) na UI.
-- [ ] Tornar `PesosScore` editável/persistível na aba Configurações.
 - [ ] **O dono olha duas imagens**: `HB - 28767 - P6486` diz 2 folhas e a foto parece ter 4; `KARINA - 29335 - 75014 … ONIX PINK` é bege na peça e rosa no ambiente *[visto pelo assistente, em miniatura]*.
+- [ ] O histórico do git ainda guarda o `planilha_referencia.csv` retirado. Limpar ou deixar é decisão do dono.
 - [ ] Conferir as licenças das bibliotecas antes de distribuir o `.exe` a terceiros (DEC-020).
-- [ ] **Rebaselinar o "auto-match 80/80".** Aquele número era contra um export de 80 linhas que não existe mais; a referência de hoje tem 119. Enquanto não for remedido, não citar 80/80 como estado atual.
-- [ ] Ampliar o golden set com um caso de código de zero à esquerda cuja coluna de matching seja **puramente numérica** — o texto composto do harness sempre tem letras e não exercita o FIX-005.
 
 ## 🚨 Alarme do método C (DEC-011)
 Contado desde 2026-12-22: erros que chegaram a um commit — por WO **0**, por bloco **0**; WOs seguidas paradas por conteúdo **0**. Um erro, ou duas paradas seguidas, suspende o método.
 
 ## 💬 Última conversa
-**2026-12-26 (Conversa 3, chat com a pasta vinculada):** licença MIT e respostas do dono publicadas (`8ecb05c`). Piloto preparado, e feita a conta do que falta antes de descansar o projeto. Próximo: o dono segue o `ROTEIRO.md` e conta o que incomodou.
+**2026-12-26 (Conversa 3, chat com a pasta vinculada):** F2 fechada, rodada final feita e 1.0.0 preparada, a pedido do dono (DEC-021). O piloto não deixou rastro no disco e os prints não vieram. Próximo: gerar o `.exe`, usar com o roteiro e responder sobre o histórico do git.

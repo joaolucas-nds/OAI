@@ -73,7 +73,7 @@ Padrões coletados: barra de ações contextual flutuante ao selecionar linhas (
 
 ## 🛌 Adiadas
 > Ideia boa, fora de hora. Volta quando o contexto mudar — não é rejeição, é timing.
-_(vazio)_
+- **Sonda e inventário lerem subpastas em qualquer nível e planilhas `.xls`** — são ferramentas de medição, não do programa. Volta quando for preciso medir um catálogo novo.
 
 ## 📮 Feedback para o Kit
 > Desvios registrados do contrato KCM e sugestões para o kit evoluir.
