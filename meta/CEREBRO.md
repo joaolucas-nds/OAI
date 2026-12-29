@@ -77,6 +77,9 @@ Comece vazia e escreva quando doer duas vezes: técnica que você precisou expli
   4. **Regra nova não troca prática que já é melhor:** antes de aplicar uma, compare com o que você já faz.
 - **Onde cada teste roda:** `test_matching.py` roda na VM do chat; `test_gui.py`, `test_actions.py` e o build do PyInstaller, no container da nuvem (a VM não tem as bibliotecas do Qt). Leve os arquivos com `device_stage_files`, espere uns 5 segundos e confira por `sha1sum` antes de testar: a cópia pode vir velha. As duas máquinas perdem o que foi instalado entre um dia e outro.
 - **O `/tmp` da VM do chat é dividido com conversas de outros projetos:** script temporário vai em pasta própria (`mktemp -d "$HOME/oai-XXXXXX"`), e o comando para se a gravação falhar (`set -e`). Um `/tmp/d.py` alheio já foi rodado por engano, sem dano.
+- **Frase pronta não afirma o que o dono ainda vai fazer:** «Fiz o piloto» foi colada sem piloto. Escreva «confira no disco se…», e confira mesmo.
+- **`prod-imagens` é lenta pela VM do chat:** hash de 374 arquivos levou 2,5 minutos. Trabalhe uma pasta por vez, com `timeout`, e nunca junte leitura pesada e gravação no mesmo comando *[medido em 2026-12-26]*.
+- **O rastro do programa no disco:** cada varredura grava o `config.json` ao lado do `.exe`. Data parada quer dizer que ninguém escaneou com aquele `.exe`.
 - **Pasta de arquivo:** chama-se `zz notas-arquivadas/`, na pasta-pai. Dentro dela, `- Histórico - OAI (CDC)` é do dono e só leitura.
 
 ## Princípios de trabalho

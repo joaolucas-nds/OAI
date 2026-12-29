@@ -22,10 +22,11 @@
 - [x] Exibir transparência na tabela (componentes, código casado, alerta de ambiguidade). *(0.4.4, WO 0006, DEC-009 — coluna "Por quê" + tooltip + alerta âmbar; ambiguidade fim-a-fim provada na 0.11.0, DEC-017)*
 - [x] Golden set estratificado: 60 casos, três referências, portão por status. *(0.5.0, DEC-010)*
 - [x] Corrigir FIX-007 a FIX-010 e zerar os pendentes. *(0.6.0, WO 0008, DEC-012)*
-- [x] Medir o motor nas imagens ainda não vistas. *(0.6.0: 1.171 de 1.179; faltam as 8 de `SCHNEIDER`)*
+- [x] Medir o motor nas imagens ainda não vistas. *(0.6.0: 1.171 de 1.179; as 8 de `SCHNEIDER` na 0.13.0)*
 
 ## 🔵 F3 — Configuração avançada e usabilidade *(futuro, sem data)*
 **Objetivo:** mais liberdade e praticidade sem virar bagunça.
+- Guardar o log em disco, para desfazer depois de fechar o programa. *(primeira da fila, proposta pelo assistente)*
 - Dicionário de sinônimos/abreviações configurável (RETAN→RETANGULAR…).
 - Modo "encadear ações" numa passada (renomear→copiar→mover) atendendo duplicação controlada.
 - Escolher entre as linhas candidatas na própria tabela. O alerta visual já existe (DEC-009, DEC-017).

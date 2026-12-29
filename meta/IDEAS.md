@@ -37,6 +37,12 @@ Dicionário configurável: RETAN→RETANGULAR, BR→BRANCO, POL→POLIDO. Expand
 ### 2026-05-31 (2ª sessão) — Calibração formal de pesos (futuro)
 Os pesos de `PesosScore` passam no golden set mas não são ótimos. Com um golden set maior, dá para fazer busca em grade (grid search) ou otimização para achar os pesos que maximizam acerto. Vira possível tarefa quando o golden set crescer.
 
+### 2026-12-29 — Guardar o log em disco
+Hoje o log some ao fechar, e com ele o desfazer: quem percebe um nome errado no dia seguinte não tem como voltar. Gravar cada lote ao lado do `.exe` e oferecer desfazer o último ao reabrir. Também limita o dano de uma queda no meio da ação (FIX-015). É a melhoria que mais protege os arquivos.
+
+### 2026-12-29 — Ignorar arquivos do sistema na varredura
+`Thumbs.db` e `desktop.ini` aparecem em «Sem correspondência». Pular os dois pelo nome. Escolher tipos de arquivo depende da resposta do dono sobre PDF.
+
 ### 2026-12-22 — Escolher entre as candidatas na própria tabela
 Quando o código serve a duas linhas, deixar trocar a linha escolhida com um clique, em vez de corrigir o «Novo nome» à mão. A lista das outras linhas já existe (`Resultado.empatadas`, DEC-017).
 
@@ -80,6 +86,7 @@ Padrões coletados: barra de ações contextual flutuante ao selecionar linhas (
 - **2026-09-03** — Migração v1.122.0 aplicada (ver DEC-007). Projeto vinha do layout flat pré-v1.90; migração limpa, sem conteúdo personalizado perdido.
 - **2026-12-22** — Fusão v1.122.0 → v1.173.0 (DEC-011). Para o kit: (1) o molde do DECISIONS ainda manda arquivar por ~700 linhas, enquanto o CEREBRO novo manda arquivar por evento; (2) as Instruções citam `SETUP.md` em duas linhas mesmo em projeto que não o usa; (3) o nome da pasta de arquivo é fixo no texto (`notas-arquivadas/`), e aqui ela se chama `zz notas-arquivadas/`.
 - **2026-12-26** — As duas circulares de 2026-12-25 sobre passo manual chegaram com um dia de uso entre elas, e a segunda desfez parte da primeira. Para o kit: circular que muda a entrega ao dono espera uso antes de sair para todos os projetos.
+- **2026-12-29** — «Peça no próximo turno» com resultado do dono dentro («Fiz o piloto») foi colado sem o piloto ter sido feito, junto com a instrução escrita ao lado da frase. Para o kit: a frase pronta pede conferência («confira no disco se…»), nunca afirma o que o dono ainda vai fazer.
 - **2026-12-22** — Desvio nas Instruções: saiu a versão do kit do cabeçalho, porque os seis carimbos já respondem.
 
 ## 🚫 Descartadas

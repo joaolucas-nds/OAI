@@ -607,3 +607,34 @@ O critério da F2 está cumprido: golden set com 106 de 106, nota alta com semel
 
 ### Consequências
 - ⚠️ O dono disse que fez o piloto *[relatado pelo dono]*, mas o disco não tinha rastro dele às 11:57: `destino` vazia e `config.json` do `.exe` sem mudança desde 02:52 *[medido por instrumento]*. O uso no Windows segue sem confirmação.
+- **2026-12-29:** o descanso fica para depois da 1.0.1, por causa dos defeitos FIX-015 e FIX-016, achados na revisão de fecho *[proposto pelo assistente]*.
+
+---
+
+## DEC-022 — O histórico do git fica como está
+**Data:** 2026-12-29 · **Status:** aceita (escolha do dono)
+
+O `test/planilha_referencia.csv`, retirado na 1.0.0, continua acessível nos commits antigos. O dono foi avisado do que o arquivo contém e decidiu não reescrever o histórico. Não reabrir sem fato novo.
+
+---
+
+## FIX-015 — O programa cai no segundo clique em «Escanear» e ao ser fechado durante uma ação
+**Data:** 2026-12-29 · **Status:** aberta
+
+- **Sintomas** *[medidos por instrumento, no Linux, sem monitor]*, os dois com `QThread: Destroyed while thread is still running` e saída 134:
+  - (a) `_escanear()` chamado de novo com a primeira varredura rodando (1.500 arquivos): o programa morre. O log da sessão, que só vive na memória, vai junto, e com ele o desfazer.
+  - (b) janela fechada com «Renomear» em andamento: o programa morre no meio do lote. Parte dos arquivos fica renomeada, sem registro e sem desfazer.
+- **Causa raiz:** `_escanear` troca `self.thread_varredura` sem ver se a anterior terminou, e o Python destrói a thread viva. `closeEvent` aceita o fechamento sem olhar `thread_acao` nem `thread_varredura`. O `_executar_acao` já se protege da segunda ação; faltou o mesmo nos outros dois.
+- **Correção prevista:** recusar a segunda varredura enquanto a primeira roda, ou desligar o botão; no `closeEvent`, recusar com aviso se há ação em andamento, e esperar a varredura. Conferir também escanear durante uma ação.
+- **Teste que falta:** os dois casos em `test_gui.py` e `test_actions.py`. A falha derruba o processo: rode cada caso em processo separado, ou confira a recusa sem deixar cair.
+- **Não verificado:** o comportamento no Windows. O esperado é o mesmo, porque a regra é do Qt.
+
+---
+
+## FIX-016 — `face 2` e `face 3` não são reescritos
+**Data:** 2026-12-29 · **Status:** aberta
+
+- **Sintoma** *[medido por instrumento]*: `… PISO face 2.webp` sai com `face 2` no fim, não `_face2`. `face2`, sem espaço, funciona.
+- **Causa raiz:** `separar_sufixos` junta os sufixos achados com espaço, e `reescrever_sufixo` os separa por espaço: `face 2` vira `face` e `2`, e nenhum dos dois está na configuração. Vale para qualquer sufixo com espaço que o dono cadastrar.
+- **Correção prevista:** passar os sufixos como lista entre as duas funções, ou casar o texto por inteiro. Mexe em `matching_engine.py`: golden set obrigatório.
+- **Por que nenhum teste pegou:** o golden set confere a linha escolhida, não o sufixo reescrito. O teste novo confere o nome final.
